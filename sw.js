@@ -1,4 +1,4 @@
-const CACHE = 'angela-pt-v6';
+const CACHE = 'angela-pt-v7';
 const ASSETS = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./cloud.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));

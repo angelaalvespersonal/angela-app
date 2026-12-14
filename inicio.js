@@ -61,7 +61,7 @@ function fraseDia(){const d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.g
 function fraseSet(){const el=document.getElementById('hxf');if(el)el.textContent=fraseDia()}
 function head(){const me=window.cloudMe,nm=(me&&/\s/.test(String(me.nome||'').trim()))?first(me.nome):'Ângela',d=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
  document.getElementById('hxd').textContent=d.charAt(0).toUpperCase()+d.slice(1);
- document.getElementById('hxg').innerHTML='Olá, <span></span> 🧡';document.querySelector('#hxg span').textContent=nm;fraseSet()}
+ document.getElementById('hxg').innerHTML='Olá, <span></span> <span style="color:#d99a8c">♥︎</span>';document.querySelector('#hxg span').textContent=nm;fraseSet()}
 const set=(id,v)=>{const el=document.getElementById(id);if(!el)return;el.querySelector('b').textContent=v==null?'—':v;el.classList.toggle('on',v>0&&(id=='hxl'||id=='hxb'))};
 function nums(){const S1=window.cloudStats||{},B=window.cloudBdays||[],A=window.cloudAlerts||[];
  set('hxa',S1.ativos==null?null:S1.ativos);set('hxp',S1.pend==null?null:S1.pend);
