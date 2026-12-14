@@ -3,8 +3,8 @@
 /* ===== CONFIGURAÇÃO DO BANCO (Supabase da Ângela) =====
    Cole aqui o "Project URL" e a chave "anon / publishable" do projeto Supabase DELA
    (Supabase > Project Settings > API). Veja o arquivo LEIA-ME.md. */
-const URL='COLE_AQUI_A_URL_DO_SUPABASE';
-const KEY='COLE_AQUI_A_CHAVE_ANON'; // chave pública (anon): segura no navegador, o acesso é protegido pelas regras do banco
+const URL='https://pizjlepcwwlswnziiclw.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBpempsZXBjd3dsc3duemlpY2x3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNzA2MDgsImV4cCI6MjExMjg0NjYwOH0.9olhrHDqtovR1MWtVQ8G7uCSuWNy0kTWjmMd2uFDQ5k'; // chave pública (anon): segura no navegador, o acesso é protegido pelas regras do banco
 const PERFIL=['nome','nasc','nasc_d','sexo','tel','end','urn','urp','urt','tsg','email','whats','cep','logr','num','comp','bairro','cidade','uf'];
 const ANAM=['ob','med','cro','les','ale','cir','q0','q1','q2','q3','q4','q5','lgpd','ver','ass','sa_ale','sa_cro','sa_acomp','sa_acomp_q','sa_med','sa_obs','parq1','parq2','parq3','parq4','parq5','parq6','parq7','pq_term','pq_ass','pq_data'];
 const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o&&o[k]!==undefined)r[k]=o[k]});return r};
