@@ -9,7 +9,7 @@ const PERFIL=['nome','nasc','nasc_d','sexo','tel','end','urn','urp','urt','tsg',
 const ANAM=['ob','med','cro','les','ale','cir','q0','q1','q2','q3','q4','q5','lgpd','ver','ass','sa_ale','sa_cro','sa_acomp','sa_acomp_q','sa_med','sa_obs','parq1','parq2','parq3','parq4','parq5','parq6','parq7','pq_term','pq_ass','pq_data'];
 const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o&&o[k]!==undefined)r[k]=o[k]});return r};
 const snapOf=k=>k=='perfil'?pick(S.v,PERFIL):Object.assign(pick(S.v,ANAM),S.t!==undefined?{t:S.t}:{});
-const VER='v13';
+const VER='v18';
 const ov=document.getElementById('cl');
 const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;overflow-y:auto;padding:20px}
 #cl .bx{width:100%;max-width:360px;text-align:center;margin:auto}#cl h2{color:#d99a8c;margin:0 0 6px;font-weight:600}#cl p{margin:6px 0;color:#c9b8ad;font-size:14px}
@@ -18,7 +18,7 @@ const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;overflow-y:auto;pa
 #cl button.s{background:transparent;color:#d99a8c;border:1px solid #d99a8c}#cl .er{color:#ff9d8a;min-height:20px}
 #cbar{position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:#140d0a;color:#f3e9e2;font:14px system-ui,sans-serif;border-bottom:1px solid #3a2519}
 #cbar select{flex:1;min-width:0;padding:8px;border-radius:8px;background:#000;color:#fff;border:1px solid #5a3a36}#cbar button{padding:8px 12px;border-radius:8px;border:1px solid #d99a8c;background:transparent;color:#d99a8c;cursor:pointer}#cbar small{color:#c9b8ad}#cbar #cnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tb #tbs{order:-1}#cl button{display:block!important}#cbar button{display:inline-block!important}
-body.cb header{top:calc(var(--cbh,52px) + env(safe-area-inset-top,0px))}body.cb::after{top:var(--cbh,52px)}
+body.cb header{top:calc(var(--cbh,52px) + env(safe-area-inset-top,0px))}body.cb .tabs{top:calc(140px + var(--cbh,52px) + env(safe-area-inset-top,0px))}@media(min-width:820px){body.cb .tabs{top:calc(270px + var(--cbh,52px) + env(safe-area-inset-top,0px))}}body.cb::after{top:var(--cbh,52px)}
 #cl select{width:100%;box-sizing:border-box;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #5a3a36;background:#140d0a;color:#fff;font-size:16px}
 #cl .tb2{display:flex;gap:6px}#cl .tb2 button{width:auto;flex:1;padding:9px 4px;font-size:13px}#cl .tb2 button.on{background:#d99a8c;color:#000}
 #cl .rw{display:flex;gap:6px;align-items:center}#cl .rw .o{flex:1;text-align:left}#cl .rw .t{width:auto;flex:0 0 auto;font-size:13px;padding:10px}#cl .rw span{flex:1;text-align:left}#cl .rw small{display:block;color:#c9b8ad}#cl .ok{color:#9be3b0}#cl .gr{text-align:left;margin:8px 0 0;font-size:13px;color:#c9b8ad}`;
@@ -106,17 +106,17 @@ window.cloudFind=()=>{if(role=='professional')pickUI(true)};
 async function loadFull(){ // 1ª fase: baixa tudo do aluno e grava onde o app já lê (então recarrega)
  const[r,e,pf]=await Promise.all([sb.from('records').select('data').eq('student_id',sid).maybeSingle(),sb.from('entries').select('id,kind,data,created_at').eq('student_id',sid).order('created_at'),sb.from('profiles').select('nome').eq('id',sid).maybeSingle()]);
  if(r.error||e.error)throw new Error((r.error||e.error).message);
- const S0=Object.assign({},r.data&&r.data.data||{}),ck={},lg=[],ph=[],ses=[],ps=[],tz=[];S0.v=Object.assign({},S0.v||{});
- for(const x of e.data){if(x.kind=='checkin')ck[x.data.d]=x.data.l;else if(x.kind=='log')lg.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='photo')ph.push(x.data);else if(x.kind=='sessao')ses.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='pse')ps.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='treino')tz.push(Object.assign({},x.data,{_k:x.id}));
+ const S0=Object.assign({},r.data&&r.data.data||{}),ck={},lg=[],ph=[],ses=[],ps=[],tz=[],cd=[];S0.v=Object.assign({},S0.v||{});
+ for(const x of e.data){if(x.kind=='checkin')ck[x.data.d]=x.data.l;else if(x.kind=='log')lg.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='photo')ph.push(x.data);else if(x.kind=='sessao')ses.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='pse')ps.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='treino')tz.push(Object.assign({},x.data,{_k:x.id}));else if(x.kind=='cardio')cd.push(Object.assign({},x.data,{_k:x.id}));
   else if(x.kind=='perfil'||x.kind=='anamnese'){const{t,...kv}=x.data;Object.assign(S0.v,kv);if(t!==undefined)S0.t=t}}
  if(!S0.v.nome&&pf&&pf.data&&pf.data.nome&&!(role=='professional'&&sid==me.id))S0.v.nome=pf.data.nome;
- S0.ck=ck;S0.lg=lg;S0.ses=ses;S0.ps=ps;S0.tz=tz;
+ S0.ck=ck;S0.lg=lg;S0.ses=ses;S0.ps=ps;S0.tz=tz;S0.cd=cd;
  localStorage.setItem('ts',JSON.stringify(S0));localStorage.setItem('ts_ph',JSON.stringify(ph))}
 
 async function loadMaps(){ // 2ª fase: só os identificadores, para saber o que já existe na nuvem
  const{data,error}=await sb.from('entries').select('id,kind,created_at,d:data->>d,l:data->>l,pid:data->>id').eq('student_id',sid).order('created_at');
- if(error)throw new Error(error.message);cl={logs:new Set(),ses:new Set(),ck:{},ph:{},pa:{perfil:[],anamnese:[]},js:{perfil:JSON.stringify(snapOf('perfil')),anamnese:JSON.stringify(snapOf('anamnese'))}};
- for(const x of data){if(x.kind=='log')cl.logs.add(x.id);else if(x.kind=='sessao')cl.ses.add(x.id);else if(x.kind=='checkin')cl.ck[x.d]={id:x.id,l:x.l};else if(x.kind=='photo')cl.ph[x.pid]=x.id;else if(x.kind=='perfil'||x.kind=='anamnese')cl.pa[x.kind].push(x.id)}}
+ if(error)throw new Error(error.message);cl={logs:new Set(),ses:new Set(),cd:new Set(),ck:{},ph:{},pa:{perfil:[],anamnese:[]},js:{perfil:JSON.stringify(snapOf('perfil')),anamnese:JSON.stringify(snapOf('anamnese'))}};
+ for(const x of data){if(x.kind=='log')cl.logs.add(x.id);else if(x.kind=='sessao')cl.ses.add(x.id);else if(x.kind=='cardio')cl.cd.add(x.id);else if(x.kind=='checkin')cl.ck[x.d]={id:x.id,l:x.l};else if(x.kind=='photo')cl.ph[x.pid]=x.id;else if(x.kind=='perfil'||x.kind=='anamnese')cl.pa[x.kind].push(x.id)}}
 
 async function loadBdays(){ // aniversariantes: só para a profissional
  try{const{data,error}=await sb.from('entries').select('student_id,created_at,nasc:data->>nasc,nome:data->>nome').eq('kind','perfil').order('created_at');if(error)return;
@@ -125,9 +125,25 @@ async function loadBdays(){ // aniversariantes: só para a profissional
    const dias=Math.round((n-h)/864e5);if(dias<=14)out.push({nome:x.nome||'Aluno',dia:d,mes:mo,dias,idade:n.getFullYear()-y})});
   out.sort((a,b)=>a.dias-b.dias);window.cloudBdays=out;window.dispatchEvent(new Event('bdays'))}catch(e){}}
 
+async function loadAlerts(){ // alerta de relação cintura-quadril (OMS): só para a profissional
+ try{const[r,pf,pr]=await Promise.all([sb.from('records').select('student_id,h:data->h,sx:data->v->>sexo,nasc:data->v->>nasc'),sb.from('entries').select('student_id,created_at,sexo:data->>sexo,nasc:data->>nasc').eq('kind','perfil').order('created_at'),sb.from('profiles').select('id,nome,ativo').eq('role','student')]);
+  if(r.error||pr.error)return;const P={};(pf.data||[]).forEach(x=>{P[x.student_id]=x});const out=[];
+  (r.data||[]).forEach(x=>{const al=(pr.data||[]).find(y=>y.id==x.student_id);if(!al||al.ativo===false)return;const H=Array.isArray(x.h)?x.h:[];if(!H.length)return;
+   const z=H.slice().sort((a,b)=>a.d<b.d?-1:1).pop(),p=z.p;if(!p||!(p[3]>0)||!(p[5]>0))return;
+   const pe=P[x.student_id]||{},sx=z.sx||pe.sexo||x.sx,nasc=pe.nasc||x.nasc;let ida=z.ida;
+   if(ida==null&&nasc){const b=new Date(nasc+'T12:00'),t=new Date(z.d+'T12:00');ida=t.getFullYear()-b.getFullYear()-((t.getMonth()<b.getMonth()||(t.getMonth()==b.getMonth()&&t.getDate()<b.getDate()))?1:0)}
+   const lim=sx=='M'?.90:sx=='F'?.85:null,rc=p[3]/p[5];if(lim==null||(ida!=null&&ida<18))return;
+   if(Math.round(rc*100)/100>=lim)out.push({id:x.student_id,nome:al.nome||'Aluno',rcq:rc,lim,d:z.d})});
+  out.sort((a,b)=>b.rcq-a.rcq);window.cloudAlerts=out;window.dispatchEvent(new Event('alerts'))}catch(e){}}
+async function loadStats(){ // números gerais da página inicial (sem nomes)
+ try{const[a,b]=await Promise.all([sb.from('profiles').select('id,nome,ativo').eq('role','student').order('nome'),sb.from('prereg').select('email').is('claimed_at',null)]);if(a.error)return;
+  window.cloudStudents=(a.data||[]).map(x=>({id:x.id,nome:x.nome||'Sem nome',ativo:x.ativo!==false}));window.cloudStats={ativos:(a.data||[]).filter(x=>x.ativo!==false).length,pend:b.error?0:(b.data||[]).length};window.dispatchEvent(new Event('hstats'))}catch(e){}}
+window.cloudNew=()=>{if(role=='professional')newStudentUI(true)};
+window.cloudOpen=async id=>{try{await flush()}catch(e){}ss('cloud_sid',id);ss('cloud_loaded',null);location.reload()};
+
 async function sync(){
  const T=sb.from('entries');
- if(role=='professional'){const{ck,lg,ses:_s,ps:_p,tz:_z,t:_t,...rest}=S;const rv=Object.assign({},rest.v);PERFIL.concat(ANAM).forEach(k=>delete rv[k]);rest.v=rv;const{error}=await sb.from('records').upsert({student_id:sid,data:rest,updated_at:new Date().toISOString()});if(error)throw error}
+ if(role=='professional'){const{ck,lg,ses:_s,ps:_p,tz:_z,cd:_cd,t:_t,...rest}=S;const rv=Object.assign({},rest.v);PERFIL.concat(ANAM).forEach(k=>delete rv[k]);rest.v=rv;const{error}=await sb.from('records').upsert({student_id:sid,data:rest,updated_at:new Date().toISOString()});if(error)throw error}
  // registros de execução
  const keep=new Set(S.lg.filter(x=>x._k).map(x=>x._k)),gone=[...cl.logs].filter(i=>!keep.has(i));
  if(gone.length){const{error}=await T.delete().in('id',gone);if(error)throw error;gone.forEach(i=>cl.logs.delete(i))}
@@ -136,6 +152,10 @@ async function sync(){
  // aferições (sessão)
  const ks=new Set((S.ses||[]).filter(x=>x._k).map(x=>x._k)),sg2=[...cl.ses].filter(i=>!ks.has(i));
  if(sg2.length){const{error}=await T.delete().in('id',sg2);if(error)throw error;sg2.forEach(i=>cl.ses.delete(i))}
+ const kc=new Set((S.cd||[]).filter(x=>x._k).map(x=>x._k)),gc=[...cl.cd].filter(i=>!kc.has(i));
+ if(gc.length){const{error}=await T.delete().in('id',gc);if(error)throw error;gc.forEach(i=>cl.cd.delete(i))}
+ const cn=(S.cd||[]).filter(x=>!x._k);
+ if(cn.length){const{data,error}=await T.insert(cn.map(x=>({student_id:sid,kind:'cardio',data:x}))).select('id');if(error)throw error;data.forEach((d,i)=>{cn[i]._k=d.id;cl.cd.add(d.id)});localStorage.setItem('ts',JSON.stringify(S))}
  const sn=(S.ses||[]).filter(x=>!x._k);
  if(sn.length){const{data,error}=await T.insert(sn.map(x=>({student_id:sid,kind:'sessao',data:x}))).select('id');if(error)throw error;data.forEach((d,i)=>{sn[i]._k=d.id;cl.ses.add(d.id)});localStorage.setItem('ts',JSON.stringify(S))}
  // PSE e treinos realizados (só se acrescentam; cada item recebe o id da nuvem ao gravar)
@@ -186,7 +206,7 @@ async function start(){
   let at=true;if(role=='professional'&&sid!=me.id){const{data:ap}=await sb.from('profiles').select('ativo').eq('id',sid).maybeSingle();at=!(ap&&ap.ativo===false)}
   window.cloudCtx={role,sid,meId:me.id,ativo:at};window.dispatchEvent(new Event('cloudctx'));
   if(role=='professional'){RO=false;applyMode();if(window.home)window.home()}else{RO=true;applyMode();if(window.alunoUI)window.alunoUI(me)}
-  await bar();ov.style.display='none';ov.innerHTML='';if(role=='professional')loadBdays()
+  await bar();ov.style.display='none';ov.innerHTML='';if(role=='professional'){loadBdays();loadAlerts();loadStats()}
  }catch(e){console.error(e);say(`<p class="er">Erro ao conectar: ${esc(e.message)}</p><button id="rt">Tentar de novo</button><button class="s" id="lo2">Sair</button>`);$c('rt').onclick=()=>location.reload();$c('lo2').onclick=logout}}
 
 if(URL.startsWith('COLE_AQUI')){say('<img src="logo.png" alt="" style="width:100%;max-width:220px;display:block;margin:0 auto 10px"><h2>Quase pronto!</h2><p>O app ainda não foi ligado ao banco de dados. Siga o passo 3 do arquivo LEIA-ME.md.</p>');return}

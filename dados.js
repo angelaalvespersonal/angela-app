@@ -17,7 +17,7 @@ t8.innerHTML=`<h2>Dados pessoais</h2>
 <div class="c"><h3>Identificação</h3><div class="g" id="d1"></div><p class="r">Idade: <b id="dpi">—</b> · Aniversário: <b id="dpa">—</b></p></div>
 <div class="c"><h3>Contato</h3><div class="g" id="d2"></div></div>
 <div class="c"><h3>Contato de urgência</h3><div class="g" id="d3"></div></div>
-<div class="c" id="mdc"><h3>Acompanhamento</h3><div class="g" id="d5"></div><p class="m">Na consultoria online o aluno registra as próprias aferições (pressão, FC, glicemia) pelo app.</p></div>
+<div class="c" id="mdc"><h3>Acompanhamento</h3><div class="g" id="d5"></div><p class="m">Todos os alunos podem registrar as próprias aferições (pressão, FC, glicemia) pelo app. A modalidade serve para você organizar o acompanhamento.</p></div>
 <div class="c"><h3>Saúde essencial</h3><div class="g" id="d4"></div><p class="m">Medicações, lesões e doenças ficam na aba Anamnese.</p></div>`;
 document.querySelector('main').appendChild(t8);
 ['nome','nasc_d','sexo'].forEach(id=>{const l=lab(id);if(l)document.getElementById('d1').appendChild(l)});
@@ -47,11 +47,12 @@ document.addEventListener('click',e=>{if(e.target.id=='addS'){const sd=document.
 
 /* 2) visão geral mais limpa e acolhedora */
 const hero=document.querySelector('#t6 .hero');
-if(hero)hero.outerHTML='<div class="wl"><img src="logo.png" alt="Ângela Alves Personal Trainer"><h1 id="wh"></h1><p id="wd"></p></div><div id="bd"></div>';
+if(hero)hero.outerHTML='<div class="wl"><img src="logo.png" alt="Ângela Alves Personal Trainer"><h1 id="wh"></h1><p id="wd"></p></div><div id="bd"></div><div id="hal"></div>';
 const qg=document.querySelector('#t6 .qa .g');if(qg){qg.insertAdjacentHTML('afterbegin','<button id="qf">🔍 Buscar aluno</button>');qg.insertAdjacentHTML('beforeend','<button data-go="7">Dados pessoais</button>')}
 function greet(){const me=window.cloudMe,nm=first(me&&me.nome),d=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
- document.getElementById('wh').textContent=nm?'Bem-vinda, '+nm+' 🧡':'Bem-vinda 🧡';
- document.getElementById('wd').textContent=d.charAt(0).toUpperCase()+d.slice(1)}
+ const wh=document.getElementById('wh'),wd=document.getElementById('wd');if(!wh||!wd)return;
+ wh.textContent=nm?'Bem-vinda, '+nm+' 🧡':'Bem-vinda 🧡';
+ wd.textContent=d.charAt(0).toUpperCase()+d.slice(1)}
 
 /* 3) aniversariantes */
 let bdShow=false;
@@ -63,13 +64,20 @@ function bd(){const el=document.getElementById('bd');if(!el)return;const L=windo
   +'<button id="bdv">'+(bdShow?'Ocultar nomes':'Ver quem')+'</button>'
   +(bdShow?hj.map(x=>`<p>🎂 ${esc(x.nome)} — hoje · ${x.idade} anos</p>`).join('')+pr.map(x=>`<p>🎈 ${esc(x.nome)} — ${pad(x.dia)}/${pad(x.mes)} (${x.dias==1?'amanhã':'em '+x.dias+' dias'}) · ${x.idade} anos</p>`).join(''):'')
   +(canN?'<button id="nt">🔔 Ativar avisos neste aparelho</button><p class="m">Os avisos aparecem quando você abre o app.</p>':'')+'</div>'}
+/* 4) alertas de saúde (relação cintura-quadril acima da referência da OMS) */
+let alShow=false;
+function alr(){const el=document.getElementById('hal');if(!el)return;const L=window.cloudAlerts||[];if(!L.length){el.innerHTML='';return}
+ const pl=n=>n==1?'1 aluno':n+' alunos';
+ el.innerHTML='<div class="c bdc" style="border-color:#ffb454"><span class="eb" style="color:#ffb454">⚠️ Alertas de saúde</span><p><b>'+pl(L.length)+'</b> com relação cintura-quadril acima da referência da OMS na última avaliação.</p>'
+  +'<button id="alv">'+(alShow?'Ocultar nomes':'Ver quem')+'</button>'
+  +(alShow?L.map(x=>'<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><span style="flex:1">'+esc(x.nome)+' — RCQ '+x.rcq.toFixed(2).replace('.',',')+' (ref. '+x.lim.toFixed(2).replace('.',',')+')</span><button data-op="'+esc(x.id)+'" style="width:auto">Abrir</button></div>').join('')+'<p class="m">Sinal de alerta para avaliação individualizada. Não é diagnóstico.</p>':'')+'</div>'}
 function notify(t,b){try{if(!('Notification' in window)||Notification.permission!=='granted')return false;
  if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'icon-192.png'})).catch(()=>{try{new Notification(t,{body:b})}catch(e){}});else new Notification(t,{body:b});return true}catch(e){return false}}
 function bdayNotify(){const L=(window.cloudBdays||[]).filter(x=>x.dias==0);if(!L.length)return;const k=iso(new Date());
  try{if(localStorage.getItem('ts_bn')==k)return}catch(e){}
  if(notify('🎂 Aniversário hoje',L.length==1?'1 aluno faz aniversário hoje. Abra o app para ver.':L.length+' alunos fazem aniversário hoje. Abra o app para ver.')){try{localStorage.setItem('ts_bn',k)}catch(e){}}}
-document.getElementById('t6').addEventListener('click',e=>{if(e.target.id=='qf'&&window.cloudFind)window.cloudFind();if(e.target.id=='bdv'){bdShow=!bdShow;bd()}if(e.target.id=='nt'&&window.Notification)Notification.requestPermission().then(()=>{bd();bdayNotify()})});
-window.addEventListener('bdays',()=>{bd();bdayNotify()});
+document.getElementById('t6').addEventListener('click',e=>{if(e.target.id=='qf'&&window.cloudFind)window.cloudFind();if(e.target.id=='bdv'){bdShow=!bdShow;bd()}if(e.target.id=='alv'){alShow=!alShow;alr()}if(e.target.dataset&&e.target.dataset.op&&window.cloudOpen)window.cloudOpen(e.target.dataset.op);if(e.target.id=='nt'&&window.Notification)Notification.requestPermission().then(()=>{bd();bdayNotify()})});
+window.addEventListener('bdays',()=>{bd();bdayNotify()});window.addEventListener('alerts',alr);
 
 const home0=window.home;
 window.home=function(){home0();const hs=document.getElementById('hs');if(hs&&hs.children[3])hs.children[3].remove();greet();bd()};

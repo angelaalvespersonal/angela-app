@@ -6,15 +6,20 @@ const SC={
   lab:{0:'Extremamente fácil',2:'Fácil',4:'Um pouco fácil',6:'Um pouco difícil',8:'Difícil',10:'Extremamente difícil'}},
  borg:{nome:'CR-10 de Borg (Foster)',sub:'PSE da sessão para outras modalidades (aeróbio, funcional, esportes)',img:'borg-',
   lab:{0:'Repouso',1:'Muito, muito fácil',2:'Fácil',3:'Moderado',4:'Um pouco difícil',5:'Difícil',7:'Muito difícil',10:'Máximo'}}};
+// legenda curta de cada nível (os níveis pares do OMNI-RES e os níveis da CR-10 que têm texto oficial usam o texto original; os demais são intermediários)
+const CAP={omni:['Extremamente fácil','Muito fácil','Fácil','Meio fácil','Um pouco fácil','Moderado','Um pouco difícil','Meio difícil','Difícil','Muito difícil','Extremamente difícil'],
+ borg:['Repouso','Muito, muito fácil','Fácil','Moderado','Um pouco difícil','Difícil','Difícil a muito difícil','Muito difícil','Muito, muito difícil','Quase máximo','Máximo']};
+const cap=(k,n)=>((CAP[k]||CAP.omni)[n])||'';
+window.pseCap=cap;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const cfg=()=>Object.assign({on:true,scale:'omni',mode:'sessao'},S.pse||{});
+const cfg=()=>Object.assign({on:true,scale:'omni',mode:'exercicio'},S.pse||{});
 const desc=(k,n)=>{const l=(SC[k]||SC.omni).lab;if(l[n]!=null)return l[n];let a=n-1,b=n+1;while(l[a]==null&&a>0)a--;while(l[b]==null&&b<10)b++;return l[a]!=null&&l[b]!=null?'Entre “'+l[a]+'” e “'+l[b]+'”':''};
 window.pseCfg=cfg;window.pseDesc=desc;window.pseScales=SC;
 const SEL={};
 const st=document.createElement('style');
 st.textContent=`.pse .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin:10px 0}
 .pse .pt,body.aluno .pse .pt{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:8px 4px 10px;min-height:86px;border-radius:14px;border:2px solid var(--bd,#3a2519);background:var(--in,#140d0a);color:var(--tx,#f4f0fb);cursor:pointer;position:relative}
-.pse .pt .em{font-style:normal;font-size:34px;line-height:1.1}.pse .pt b{font-size:22px;line-height:1}.pse .pt span{font-size:10.5px;line-height:1.15;text-align:center;color:var(--mu,#c9b8ad)}
+.pse .pt .em{font-style:normal;font-size:34px;line-height:1.1}.pse .pt b{font-size:22px;line-height:1}.pse .pt span{font-size:11.5px;line-height:1.15;text-align:center;color:var(--tx,#f4f0fb);margin-bottom:6px}
 .pse .pt::after{content:"";position:absolute;left:8px;right:8px;bottom:4px;height:4px;border-radius:3px;background:var(--h)}
 .pse .pt.on{border-color:var(--ac,#d99a8c);background:rgba(205,127,90,.2)}.pse .pt.on::before{content:"✓";position:absolute;top:3px;right:6px;color:var(--ac,#d99a8c);font-weight:700}
 .pse .pst{min-height:22px;font-weight:600}.pse .pst.w{color:#ff9d8a}
@@ -24,11 +29,12 @@ st.textContent=`.pse .pg{display:grid;grid-template-columns:repeat(auto-fill,min
 .ph th,.ph td{font-size:12px}`;
 document.head.appendChild(st);
 
-function tiles(k,sel){const sc=SC[k];let o='';for(let n=0;n<=10;n++){const lb=sc.lab[n]||'';
+function tiles(k,sel){const sc=SC[k];let o='';for(let n=0;n<=10;n++){const lb=cap(k,n);
  o+=`<button type="button" class="pt${sel===n?' on':''}" data-n="${n}" style="--h:hsl(${130-13*n} 62% 46%)" aria-label="Nível ${n}${lb?': '+esc(lb):''}"><i class="em" aria-hidden="true">${EMO[n]}</i><b>${n}</b><span>${esc(lb)}</span></button>`}return o}
-window.pseHTML=ctx=>{const c=cfg(),sc=SC[c.scale]||SC.omni,v=SEL[ctx];
- return`<div class="pse" data-ctx="${ctx}"><h3>Como foi o esforço${ctx=='ex'?' neste exercício':' do treino'}?</h3><p class="m">${esc(sc.nome)} — ${esc(sc.sub)}. Toque no número que melhor descreve o seu esforço. Você pode trocar antes de confirmar.</p><div class="pg">${tiles(c.scale in SC?c.scale:'omni',v)}</div>
- <p class="pst">${v!=null?'Selecionado: '+v+(desc(c.scale,v)?' — '+esc(desc(c.scale,v)):''):'Nenhuma opção selecionada.'}</p></div>`};
+window.pseHTML=(ctx,force)=>{const c=cfg(),k=force&&SC[force]?force:(c.scale in SC?c.scale:'omni'),sc=SC[k],v=SEL[ctx];
+ return`<div class="pse" data-ctx="${ctx}" data-scale="${k}"><h3>Como foi o esforço${ctx=='ex'?' neste exercício':ctx=='cardio'?' do cardio':' do treino'}?</h3><p class="m">${esc(sc.nome)} — ${esc(sc.sub)}. Toque no número que melhor descreve o seu esforço. Você pode trocar antes de confirmar.</p><div class="pg">${tiles(k,v)}</div>
+ <p class="pst">${v!=null?'Selecionado: '+v+(cap(k,v)?' — '+esc(cap(k,v)):''):'Nenhuma opção selecionada.'}</p></div>`};
+window.pseCapOf=(k,n)=>cap(k,n);
 window.pseSel=ctx=>SEL[ctx]==null?null:SEL[ctx];
 window.pseWarn=ctx=>{const el=document.querySelector('.pse[data-ctx="'+ctx+'"] .pst');if(el){el.textContent='Escolha um número para registrar o seu esforço.';el.classList.add('w');el.scrollIntoView&&el.scrollIntoView({block:'center'})}};
 window.pseReset=ctx=>{delete SEL[ctx]};
@@ -38,7 +44,7 @@ window.pseSave=o=>{const t=new Date(),c=cfg();S.ps=S.ps||[];
 
 document.addEventListener('click',e=>{const t=e.target.closest('.pt');if(!t)return;const box=t.closest('.pse');if(!box)return;
  const ctx=box.dataset.ctx,n=+t.dataset.n;SEL[ctx]=n;box.querySelectorAll('.pt').forEach(x=>x.classList.toggle('on',x===t));
- const p=box.querySelector('.pst'),c=cfg();p.classList.remove('w');p.textContent='Selecionado: '+n+(desc(c.scale,n)?' — '+desc(c.scale,n):'');
+ const p=box.querySelector('.pst'),k=box.dataset.scale||cfg().scale;p.classList.remove('w');p.textContent='Selecionado: '+n+(cap(k,n)?' — '+cap(k,n):'');
  const ok=document.getElementById('pok');if(ok&&ctx=='ex')ok.disabled=false});
 
 // PSE por exercício: abre depois que o aluno conclui o exercício
