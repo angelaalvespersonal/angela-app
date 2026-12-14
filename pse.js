@@ -17,9 +17,9 @@ const desc=(k,n)=>{const l=(SC[k]||SC.omni).lab;if(l[n]!=null)return l[n];let a=
 window.pseCfg=cfg;window.pseDesc=desc;window.pseScales=SC;
 const SEL={};
 const st=document.createElement('style');
-st.textContent=`.pse .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin:10px 0}
-.pse .pt,body.aluno .pse .pt{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:8px 4px 10px;min-height:86px;border-radius:14px;border:2px solid var(--bd,#3a2519);background:var(--in,#140d0a);color:var(--tx,#f4f0fb);cursor:pointer;position:relative}
-.pse .pt .em{font-style:normal;font-size:34px;line-height:1.1}.pse .pt b{font-size:22px;line-height:1}.pse .pt span{font-size:11.5px;line-height:1.15;text-align:center;color:var(--tx,#f4f0fb);margin-bottom:6px}
+st.textContent=`.pse .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin:10px 0}
+.pse .pt,body.aluno .pse .pt{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:6px 3px 9px;min-height:68px;border-radius:12px;border:2px solid var(--bd,#3a2519);background:var(--in,#140d0a);color:var(--tx,#f4f0fb);cursor:pointer;position:relative}
+.pse .pt .em{font-style:normal;font-size:24px;line-height:1.1}.pse .pt b{font-size:17px;line-height:1}.pse .pt span{font-size:10.5px;line-height:1.12;text-align:center;color:var(--tx,#f4f0fb);margin-bottom:6px}
 .pse .pt::after{content:"";position:absolute;left:8px;right:8px;bottom:4px;height:4px;border-radius:3px;background:var(--h)}
 .pse .pt.on{border-color:var(--ac,#d99a8c);background:rgba(205,127,90,.2)}.pse .pt.on::before{content:"✓";position:absolute;top:3px;right:6px;color:var(--ac,#d99a8c);font-weight:700}
 .pse .pst{min-height:22px;font-weight:600}.pse .pst.w{color:#ff9d8a}
@@ -40,7 +40,11 @@ window.pseWarn=ctx=>{const el=document.querySelector('.pse[data-ctx="'+ctx+'"] .
 window.pseReset=ctx=>{delete SEL[ctx]};
 const pad=n=>String(n).padStart(2,'0');
 window.pseSave=o=>{const t=new Date(),c=cfg();S.ps=S.ps||[];
- S.ps.push({d:t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()),h:pad(t.getHours())+':'+pad(t.getMinutes()),l:o.l,x:o.x||null,sc:c.scale,n:o.n,tp:o.tp});sv()};
+ S.ps.push({d:t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()),h:pad(t.getHours())+':'+pad(t.getMinutes()),l:o.l,x:o.x||null,sc:o.sc||c.scale,n:o.n,tp:o.tp});sv()};
+/* aba Sessão: escala OMNI-RES para o aluno marcar no momento do treino */
+window.pseRender=()=>{const btn=document.getElementById('addS');if(!btn)return;let el=document.getElementById('sesPse');if(!el){el=document.createElement('div');el.id='sesPse';btn.parentNode.insertBefore(el,btn)}el.innerHTML=cfg().on?window.pseHTML('ses','omni'):''};
+window.pseRender();
+document.addEventListener('click',()=>setTimeout(()=>{try{const el=document.getElementById('sesPse');if(el&&(!!el.innerHTML)!==!!cfg().on)window.pseRender()}catch(e){}},0));
 
 document.addEventListener('click',e=>{const t=e.target.closest('.pt');if(!t)return;const box=t.closest('.pse');if(!box)return;
  const ctx=box.dataset.ctx,n=+t.dataset.n;SEL[ctx]=n;box.querySelectorAll('.pt').forEach(x=>x.classList.toggle('on',x===t));

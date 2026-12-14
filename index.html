@@ -154,11 +154,13 @@ $('#sg').innerHTML=`<svg viewBox="0 0 300 230" width="100%" style="max-width:340
 else{$('#hr').textContent='Preencha massa, estatura e todos os campos do somatotipo.';$('#sg').innerHTML=''}}
 function cfg(){S.cf={pas:n('cpas')??160,pad:n('cpad')??100,gl:n('cgl')??70,gh:n('cgh')??250}}
 const fl=r=>{const c=S.cf,a=[];if(r.pas>c.pas||r.pad>c.pad)a.push('PA acima do limite');if(r.gl!=null&&(r.gl<c.gl||r.gl>c.gh))a.push('glicemia fora do limite');return a};
-function sl(){$('#sl').innerHTML=S.ses.length?S.ses.slice().reverse().map(r=>{const a=fl(r);return`<div class="row"><b>${new Date(r.d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</b><br>${r.pas!=null?`PA ${r.pas}/${r.pad??'—'} mmHg${r.fc?` · FC ${r.fc}`:''} (${r.mp})`:''}${r.gl!=null?`<br>Glicemia ${r.gl} mg/dL (${r.mg})`:''}${r.ob?`<br><small>${r.ob.replace(/</g,'&lt;')}</small>`:''}<br>${a.length?`<span class="w">Atenção: ${a.join('; ')}. Avaliar antes de treinar.</span>`:'<span class="ok">Dentro dos limites</span>'}</div>`}).join(''):'<p class="m">Nenhuma sessão registrada ainda. Preencha as aferições acima.</p>'}
-$('#addS').onclick=()=>{const r={d:$('#sd').value||new Date().toISOString().slice(0,16),pas:n('pas'),pad:n('pad'),fc:n('fc'),mp:$('#mp').value,gl:n('gl'),mg:$('#mg').value,ob:$('#sob').value};
-if(r.pas==null&&r.gl==null){$('#sm').textContent='Informe a pressão arterial ou a glicemia.';return}
+function sl(){$('#sl').innerHTML=S.ses.length?S.ses.slice().reverse().map(r=>{const a=fl(r);return`<div class="row"><b>${new Date(r.d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</b><br>${r.pas!=null?`PA ${r.pas}/${r.pad??'—'} mmHg${r.fc?` · FC ${r.fc}`:''} (${r.mp})`:''}${r.gl!=null?`<br>Glicemia ${r.gl} mg/dL (${r.mg})`:''}${r.pe!=null?`<br>Esforço do treino (OMNI-RES): <b>${r.pe}</b>${window.pseCapOf&&window.pseCapOf('omni',r.pe)?' — '+window.pseCapOf('omni',r.pe):''}`:''}${r.ob?`<br><small>${r.ob.replace(/</g,'&lt;')}</small>`:''}${r.pas==null&&r.gl==null?'':'<br>'+(a.length?`<span class="w">Atenção: ${a.join('; ')}. Avaliar antes de treinar.</span>`:'<span class="ok">Dentro dos limites</span>')}</div>`}).join(''):'<p class="m">Nenhuma sessão registrada ainda. Preencha as aferições acima.</p>'}
+$('#addS').onclick=()=>{const r={d:$('#sd').value||new Date().toISOString().slice(0,16),pas:n('pas'),pad:n('pad'),fc:n('fc'),mp:$('#mp').value,gl:n('gl'),mg:$('#mg').value,ob:$('#sob').value},pe=window.pseSel?window.pseSel('ses'):null;if(pe!=null)r.pe=pe;
+if(r.pas==null&&r.gl==null&&pe==null){$('#sm').textContent='Informe a pressão arterial, a glicemia ou o esforço do treino (PSE).';return}
 if((r.pas==null)!=(r.pad==null)){$('#sm').textContent='Informe PA sistólica e diastólica.';return}
-$('#sm').textContent='';cfg();S.ses.push(r);['sd','pas','pad','fc','gl','sob'].forEach(i=>{$('#'+i).value='';S.v[i]=''});sv();sl()};
+$('#sm').textContent='';cfg();S.ses.push(r);['sd','pas','pad','fc','gl','sob'].forEach(i=>{$('#'+i).value='';S.v[i]=''});
+if(pe!=null&&window.pseSave){window.pseSave({tp:'sessao',n:pe,sc:'omni',l:S.ck[r.d.slice(0,10)]||null});window.pseReset('ses');window.pseRender&&window.pseRender()}
+sv();sl()};
 $('#svA').onclick=()=>{if(!$('#dav').value||!n('mc')||!n('est')){$('#sa').textContent='Informe data, massa e estatura.';return}
 S.h=S.h.filter(x=>x.d!=$('#dav').value);S.h.push({d:$('#dav').value,m:n('mc'),h:n('est'),imc:R.imc,g:R.g??null,so:R.so??null,bg:n('bg'),p:PM.map((_,i)=>n('p'+i))});S.h.sort((a,b)=>a.d<b.d?-1:1);sv();$('#sa').textContent='Avaliação salva em '+new Date().toLocaleTimeString('pt-BR',{timeStyle:'short'})};
 function ev(){const H=S.h;if(!H.length){$('#ev').innerHTML='<p class="m">Salve uma avaliação na aba Avaliação para começar o histórico.</p>';return}
@@ -300,7 +302,7 @@ let h;try{h=await hx(v)}catch(e){$('#pe').textContent='Não foi possível valida
 if(has){if(h!=has){$('#pe').textContent='PIN incorreto.';return}}else{try{localStorage.setItem('ts_pin',h)}catch(e){}}
 try{sessionStorage.setItem('pro','1')}catch(e){}RO=false;d.remove();applyMode()}}
 phr();applyMode();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="dados.js?v=6"></script><script src="cadastro.js?v=1"></script><script src="treino.js?v=2"></script><script src="pse.js?v=4"></script><script src="resultados.js?v=5"></script><script src="pdf.js?v=2"></script><script src="inicio.js?v=4"></script>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="dados.js?v=7"></script><script src="cadastro.js?v=1"></script><script src="treino.js?v=5"></script><script src="pse.js?v=6"></script><script src="resultados.js?v=5"></script><script src="pdf.js?v=2"></script><script src="inicio.js?v=12"></script>
 <script src="cardio.js?v=1"></script>
-<script src="pwa.js?v=1"></script><script src="aluno.js?v=8"></script><script src="cloud.js?v=20"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+<script src="pwa.js?v=1"></script><script src="aluno.js?v=11"></script><script src="cloud.js?v=33"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </body></html>

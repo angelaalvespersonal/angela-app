@@ -3,20 +3,25 @@
 (function(){
 const t6=document.getElementById('t6');if(!t6)return;
 const st=document.createElement('style');
-st.textContent=`#t6 .hx{max-width:760px;margin:0 auto;padding:6px 0 24px}
-#t6 .hx-top{display:flex;align-items:center;gap:18px;margin:8px 0 22px}
-#t6 .hx-top img{width:104px;height:auto;flex:none}
-#t6 .hx-date{margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
-#t6 .hx-top h1{margin:0;font-size:clamp(24px,5.5vw,34px);font-weight:600;letter-spacing:-.01em;line-height:1.15}
-#t6 .hx-top h1 span{color:var(--ac)}
+st.textContent=`.lp{vertical-align:-.14em;flex:none}#t6 .hx{max-width:760px;margin:0 auto;padding:6px 0 24px}
+#t6 .hx-top{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
+#t6 .hx-top img{width:112px;max-width:42%;height:auto;flex:none;margin:0}
+#t6 .hx-date{margin:0;font-size:15px;color:var(--mu)}
+#t6 .hx-top h1{margin:0 0 2px;font-size:clamp(22px,5vw,28px);font-weight:700;letter-spacing:-.01em;line-height:1.15}
+#t6 .hx-top h1 span{color:inherit}
 #t6 .hx-search{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:16px 20px;margin:0;border-radius:999px;border:1px solid rgba(205,127,90,.55);background:rgba(205,127,90,.07);color:var(--mu);font-size:16px;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
 #t6 .hx-search:focus-within,#t6 .hx-search:hover{background:rgba(205,127,90,.14);border-color:var(--ac);outline:none}
-#t6 .hx-search i{font-style:normal;font-size:18px;opacity:.9}
+#t6 .hx-search i{font-style:normal;font-size:19px;color:var(--ac,#d99a8c);display:flex;align-items:center}
 #t6 .hx-stats{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 4px;border:1px solid var(--bd);border-radius:18px;background:rgba(255,255,255,.025);overflow:hidden}
 #t6 .hx-stats div{padding:16px 10px 14px;text-align:center;border-left:1px solid var(--bd)}#t6 .hx-stats div:first-child{border-left:0}
 #t6 .hx-stats b{display:block;font-size:30px;font-weight:300;color:var(--tx);line-height:1.1;font-variant-numeric:tabular-nums}
 #t6 .hx-stats small{display:block;margin-top:6px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);line-height:1.25}
 #t6 .hx-stats .on b{color:var(--ac)}
+#t6 #hxa{cursor:pointer;position:relative}#t6 #hxa::after{content:'›';position:absolute;top:8px;right:12px;color:var(--ac);font-size:20px;line-height:1}#t6 #hxa:hover{background:rgba(205,127,90,.08)}#t6 #hxa:active{background:rgba(205,127,90,.16)}
+#t6 .hx-mg{display:flex!important;align-items:center;justify-content:space-between;width:100%;margin:10px 0 4px;padding:14px 18px!important;border:1px solid var(--bd)!important;border-radius:18px!important;background:rgba(255,255,255,.025)!important;box-shadow:none!important;color:var(--tx)!important;text-align:left;cursor:pointer}
+#t6 .hx-mg span{display:block}#t6 .hx-mg b{display:block;font-size:17px;font-weight:400;color:var(--tx);line-height:1.2}
+#t6 .hx-mg small{display:block;margin-top:5px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+#t6 .hx-mg i{font-style:normal;font-size:26px;font-weight:300;color:var(--ac);line-height:1}
 #t6 .hx-sec{margin:26px 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
 #t6 .hx #bd .c,#t6 .hx #hal .c{margin:10px 0;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.025);border:1px solid var(--bd)}
 #t6 .hx #bd .c .eb,#t6 .hx #hal .c .eb{font-size:11px;letter-spacing:.16em;text-transform:uppercase}
@@ -35,24 +40,28 @@ st.textContent=`#t6 .hx{max-width:760px;margin:0 auto;padding:6px 0 24px}
 #t6 .hx-it em{font-style:normal;font-size:12px;color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:2px 9px}
 #t6 .hx-no{margin:0;padding:15px 18px;color:var(--mu);font-size:14px}
 #t6 .hx-all{display:block;margin:10px auto 0;padding:6px 10px;border:0;background:transparent;color:var(--mu);font-size:13px;text-decoration:underline;cursor:pointer}
-@media(max-width:520px){#t6 .hx-top{flex-direction:column;align-items:flex-start;gap:10px}#t6 .hx-top img{width:88px}
+#t6 .hx-fr{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--mu,#c9b8ad);font-style:italic;max-width:520px}
+@media(max-width:520px){
  #t6 .hx-stats{grid-template-columns:repeat(2,1fr)}#t6 .hx-stats div:nth-child(3){border-left:0}#t6 .hx-stats div:nth-child(n+3){border-top:1px solid var(--bd)}#t6 .hx-stats b{font-size:26px}}`;
 document.head.appendChild(st);
 
 // estrutura nova (o #hs antigo fica oculto para não quebrar o código que o preenche)
 const hs0=document.getElementById('hs');
-t6.innerHTML=`<div class="hx"><div class="hx-top"><img src="logo.png" alt="Ângela Alves Personal Trainer"><div><p class="hx-date" id="hxd"></p><h1 id="hxg"></h1></div></div>
-<div class="hx-find"><div class="hx-search"><i>🔍</i><input id="hxq" type="search" placeholder="Buscar aluno pelo nome" autocomplete="off" autocapitalize="words" aria-label="Buscar aluno pelo nome"></div><div class="hx-res" id="hxr" hidden></div><button class="hx-all" id="hxs" type="button">Gerenciar alunos (inativos e aguardando acesso)</button></div>
-<div class="hx-stats" id="hxst"><div id="hxa"><b>—</b><small>Alunos ativos</small></div><div id="hxp"><b>—</b><small>Aguardando acesso</small></div><div id="hxb"><b>—</b><small>Aniversários<br>em 14 dias</small></div><div id="hxl"><b>—</b><small>Alertas<br>de saúde</small></div></div>
+t6.innerHTML=`<div class="hx"><div class="hx-top"><img src="logo.png" alt="Ângela Alves Personal Trainer"><div><h1 id="hxg"></h1><p class="hx-date" id="hxd"></p></div></div><p class="hx-fr" id="hxf" style="margin:2px 0 18px"></p>
+<div class="hx-find"><div class="hx-search"><i><svg class="lp" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg></i><input id="hxq" type="search" placeholder="Buscar aluno pelo nome" autocomplete="off" autocapitalize="words" aria-label="Buscar aluno pelo nome"></div><div class="hx-res" id="hxr" hidden></div></div>
+<div class="hx-stats" id="hxst"><div id="hxa" role="button" tabindex="0" aria-label="Alunos: abrir a lista para ativar ou inativar"><b>—</b><small>Alunos</small></div><div id="hxp"><b>—</b><small>Aguardando acesso</small></div><div id="hxb"><b>—</b><small>Aniversários<br>em 14 dias</small></div><div id="hxl"><b>—</b><small>Alertas<br>de saúde</small></div></div>
 <p class="hx-sec" id="hxsa" hidden>Atenção</p><div id="hal"></div><div id="bd"></div>
 <div class="hx-acts"><button id="hxn" type="button"><b>＋</b>Novo aluno</button></div></div>`;
 if(hs0){hs0.hidden=true;hs0.style.display='none';t6.appendChild(hs0)}
 
 const first=n=>String(n||'').trim().split(/\s+/)[0];
 function saud(){const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
+const FR=["Cada aluno que você acompanha está construindo uma versão mais forte de si. Você faz parte disso.", "Pequenos progressos, somados todos os dias, viram grandes transformações.", "Ensinar a se movimentar é ensinar a viver com mais liberdade.", "Constância vale mais que intensidade de um dia só, para quem treina e para quem orienta.", "Hoje alguém vai conseguir algo que ontem parecia impossível, e você ajudou.", "Cuidar das pessoas começa por escutar. Boas decisões de treino nascem daí.", "Cada avaliação registrada é uma história de evolução em andamento.", "Seu olhar atento faz o aluno se sentir visto. Isso também treina a confiança.", "Descanso também é parte do plano. Cuide de você como cuida dos seus alunos.", "Boas rotinas são construídas com paciência, e você tem de sobra.", "O resultado aparece no tempo de cada pessoa. Respeitar isso é parte da técnica.", "Um elogio sincero depois de um treino difícil pode mudar a semana de alguém.", "Organização hoje é tranquilidade amanhã. Registrar bem é cuidar bem.", "Você não treina só corpos: você ajuda pessoas a acreditarem em si.", "Todo grande resultado começa com um primeiro treino bem acolhido.", "A melhor motivação é ver o aluno perceber sozinho o quanto evoluiu.", "Dias corridos também contam. Faça o que é possível e faça bem.", "Ensinar com clareza é uma forma de respeito.", "Seu trabalho cuida da saúde de muita gente, inclusive de quem ainda nem começou.", "Celebre o que já foi conquistado antes de olhar para a próxima meta.", "Cada treino bem orientado deixa o aluno um pouco mais confiante.", "Persistir com carinho vale mais do que cobrar com pressa.", "Quem se sente acolhido volta. E quem volta, evolui.", "Você é referência de cuidado para muitas pessoas. Isso tem valor.", "Aprender sempre é o que mantém o seu trabalho vivo.", "Um passo por vez também leva longe, e leva junto quem você orienta.", "Foco no processo: os números acompanham quem continua aparecendo.", "Seu entusiasmo contagia. Comece o dia lembrando por que escolheu esta profissão.", "Cada aluno é único, e o melhor plano é o que cabe na vida dele.", "Respire, organize o dia e siga. O que importa é o próximo bom atendimento.", "A evolução de hoje é construída com os registros de ontem.", "Gratidão pelo que já foi feito, vontade de fazer ainda melhor.", "Treinar é um convite diário ao cuidado. Você renova esse convite todos os dias.", "Mesmo no dia difícil, um bom acolhimento muda o clima de uma sessão.", "Quem cuida com atenção colhe confiança. Continue.", "Hoje é um bom dia para fazer alguém se sentir capaz."];
+function fraseDia(){const d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),L=FR.length,st=L%7?7:11;return FR[((n*st)+3)%L]}
+function fraseSet(){const el=document.getElementById('hxf');if(el)el.textContent=fraseDia()}
 function head(){const me=window.cloudMe,nm=(me&&/\s/.test(String(me.nome||'').trim()))?first(me.nome):'Ângela',d=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
  document.getElementById('hxd').textContent=d.charAt(0).toUpperCase()+d.slice(1);
- document.getElementById('hxg').innerHTML=saud()+',<br><span></span>';document.querySelector('#hxg span').textContent=nm}
+ document.getElementById('hxg').innerHTML='Olá, <span></span> 🧡';document.querySelector('#hxg span').textContent=nm;fraseSet()}
 const set=(id,v)=>{const el=document.getElementById(id);if(!el)return;el.querySelector('b').textContent=v==null?'—':v;el.classList.toggle('on',v>0&&(id=='hxl'||id=='hxb'))};
 function nums(){const S1=window.cloudStats||{},B=window.cloudBdays||[],A=window.cloudAlerts||[];
  set('hxa',S1.ativos==null?null:S1.ativos);set('hxp',S1.pend==null?null:S1.pend);
@@ -68,8 +77,10 @@ function res(){const q=nz(document.getElementById('hxq').value).trim(),box=docum
 document.getElementById('hxq').addEventListener('input',()=>{if(!window.cloudStudents&&window.cloudReload)window.cloudReload();res()});
 document.getElementById('hxq').addEventListener('focus',()=>{if(!window.cloudStudents&&window.cloudReload)window.cloudReload()});
 window.addEventListener('hstats',()=>{if(document.getElementById('hxq').value.trim())res()});
+document.getElementById('hxa').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();openMg()}});
 document.getElementById('hxq').addEventListener('keydown',e=>{if(e.key=='Enter'){const f=document.querySelectorAll('#hxr .hx-it');if(f.length>=1&&window.cloudOpen){f[0].click()}}});
-t6.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o&&window.cloudOpen){o.disabled=true;o.firstChild.textContent='Abrindo… ';window.cloudOpen(o.dataset.open);return}const b=e.target.closest('button');if(!b)return;
+const openMg=()=>{(window.cloudManage||window.cloudFind)&&(window.cloudManage||window.cloudFind)()};
+t6.addEventListener('click',e=>{if(e.target.closest('#hxa')){openMg();return}const o=e.target.closest('[data-open]');if(o&&window.cloudOpen){o.disabled=true;o.firstChild.textContent='Abrindo… ';window.cloudOpen(o.dataset.open);return}const b=e.target.closest('button');if(!b)return;
  if(b.id=='hxs'&&(window.cloudManage||window.cloudFind))(window.cloudManage||window.cloudFind)();
  else if(b.id=='hxn'&&window.cloudNew)window.cloudNew()});
 // mantém o render original (outros cartões) e redesenha o cabeçalho

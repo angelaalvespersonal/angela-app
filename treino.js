@@ -1,13 +1,16 @@
 /* Montagem de treinos: séries, repetições, carga, cadência (descida/subida), descanso, observações, imagem e reordenação */
 (function(){
 const st=document.createElement('style');
-st.textContent=`.tx{border:1px solid var(--bd);border-radius:16px;margin:8px 0;background:var(--in);overflow:hidden}.tx.drg{opacity:.45}.tx.ovr{outline:2px dashed var(--ac)}
-.th{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap}.th .hd{cursor:grab;font-size:20px;color:var(--mu);padding:0 4px;touch-action:none;user-select:none}
-.th .n{min-width:24px;height:24px;border-radius:50%;background:var(--ac);color:#000;display:flex;align-items:center;justify-content:center;font-size:13px}
-.th .nm{flex:1;min-width:140px}.th .nm small{display:block;color:var(--mu);margin-top:2px}.th img.xt{width:44px;height:44px;object-fit:cover;border-radius:10px}
-.th .ab{display:flex;gap:6px;flex-wrap:wrap}.th .ab button{padding:8px 10px;min-width:40px}
-.ep{padding:4px 12px 14px;border-top:1px solid var(--bd)}.ep .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.ep .im{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}.ep .im img{width:96px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--bd)}`;
+st.textContent=`.tx{border-top:1px solid var(--bd);margin:0;background:transparent;overflow:hidden}.tx:first-of-type{border-top:0}.tx.drg{opacity:.45}.tx.ovr{outline:2px dashed var(--ac)}
+.th{display:flex;align-items:center;gap:6px;padding:2px 0}.th .hd{cursor:grab;font-size:21px;color:var(--mu);padding:10px 8px 10px 2px;touch-action:none;user-select:none}
+.th .tg{flex:1;min-width:0;display:flex!important;align-items:center;gap:10px;background:none!important;border:0!important;box-shadow:none!important;color:var(--tx);text-align:left;padding:11px 2px!important;min-height:48px;cursor:pointer}
+.th .tg .n{color:var(--ac);font-size:14px;min-width:22px}.th .tg .nm{flex:1;min-width:0}.th .tg .nm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .tg .nm small{display:block;color:var(--mu);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.th .tg .cv{color:var(--mu);font-size:15px;padding:0 4px}
+.tl-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 4px}.tl-top .m{margin:0;font-size:12.5px}
+.tl-top button{background:none!important;border:0!important;box-shadow:none!important;color:var(--ac)!important;font-weight:600;font-size:13px;padding:6px 2px!important;min-height:0;white-space:nowrap}
+.ep{padding:2px 2px 14px 32px}.ep .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.ep .ac2{display:flex;gap:8px;margin-top:12px}.ep .ac2 button{flex:1;padding:9px 6px;font-size:13px}.ep .ac2 .rm{color:#ff9d8a;border-color:#5a2a22}
+.ep .im{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}`;
 document.head.appendChild(st);
 const tl=document.getElementById('tl');if(!tl)return;
 const OPEN=new Set();let DRAG=null,PICK=null;
@@ -28,9 +31,8 @@ function fillCad(){const c=cdf(),a=S.tr[L].e;let ch=false;
 const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const mv=(a,i,j)=>{if(j<0||j>=a.length||i==j)return;const[x]=a.splice(i,1);a.splice(j,0,x)};
 function row(x,i){const e=S.lib.find(y=>y.id==x.id),r=sr(x),open=OPEN.has(x),pre=PRE.includes(+x.de),cust=x.de&&!pre;
- return`<div class="tx" draggable="false" data-i="${i}"><div class="th"><span class="hd" title="Arraste para mudar a ordem">☰</span><b class="n">${i+1}</b>
- <div class="nm"><b>${esc(e?e.n:'(exercício excluído)')}</b><small>${esc(sum(x))}</small></div>
- <div class="ab"><button data-up="${i}" title="Mover para cima" ${i==0?'disabled':''}>↑</button><button data-dn="${i}" title="Mover para baixo" ${i==S.tr[L].e.length-1?'disabled':''}>↓</button><button data-ed="${i}">${open?'Fechar':'Editar'}</button><button data-rm="${i}">Remover</button></div></div>
+ return`<div class="tx" draggable="false" data-i="${i}"><div class="th"><span class="hd" title="Arraste para mudar a ordem">☰</span>
+ <button class="tg" data-ed="${i}" aria-expanded="${open}"><b class="n">${i+1}.</b><span class="nm"><b>${esc(e?e.n:'(exercício excluído)')}</b><small>${esc(sum(x))}</small></span><span class="cv">${open?'⌃':'⌄'}</span></button></div>
  ${open?`<div class="ep"><div class="g">
   <label>Séries<input data-f="se" data-i="${i}" inputmode="numeric" value="${esc(r.se)}"></label><label>Repetições<input data-f="re" data-i="${i}" placeholder="12 ou 8-12" value="${esc(r.re)}"></label>
   <label>Carga (kg)<input data-f="ca" data-i="${i}" inputmode="decimal" value="${esc(x.ca||'')}"></label>
@@ -40,19 +42,22 @@ function row(x,i){const e=S.lib.find(y=>y.id==x.id),r=sr(x),open=OPEN.has(x),pre
   <label ${cust?'':'hidden'} data-cw="${i}">Descanso personalizado (segundos)<input data-f="dcu" data-i="${i}" inputmode="numeric" value="${cust?esc(x.de):''}"></label></div>
   <label>Observações técnicas<textarea data-f="ob" data-i="${i}" rows="2">${esc(x.ob||'')}</textarea></label>
   <label>Link do vídeo (opcional)<input data-f="vu" data-i="${i}" type="url" placeholder="https://" value="${esc(e&&e.u?e.u:'')}"></label><p class="m" data-vm="${i}">O vídeo fica no exercício e aparece em todos os treinos que o usam.</p>
-  ${x.cx?`<button data-cdr="${i}">Voltar à cadência padrão do treino</button>`:(cdf().ex!=null||cdf().co!=null?'<p class="m">Usando a cadência padrão do treino. Edite os campos acima para mudar só neste exercício.</p>':'')}`:''}</div>`}
+  ${x.cx?`<button data-cdr="${i}">Voltar à cadência padrão do treino</button>`:(cdf().ex!=null||cdf().co!=null?'<p class="m">Usando a cadência padrão do treino. Edite os campos acima para mudar só neste exercício.</p>':'')}
+  <div class="ac2"><button data-up="${i}" title="Mover para cima" ${i==0?'disabled':''}>↑ Subir</button><button data-dn="${i}" title="Mover para baixo" ${i==S.tr[L].e.length-1?'disabled':''}>↓ Descer</button><button class="rm" data-rm="${i}">Remover</button></div></div>`:''}</div>`}
 function paint(){const a=S.tr[L].e;
  if(fillCad())sv();
  const c=cdf(),i1=document.getElementById('cdex'),i2=document.getElementById('cdco');
  if(i1&&document.activeElement!==i1)i1.value=emp(c.ex)?'':c.ex;if(i2&&document.activeElement!==i2)i2.value=emp(c.co)?'':c.co;
  const sl=document.getElementById('tqs');if(sl){const e=S.lib.find(y=>y.id==PICK);sl.textContent=e?'Selecionado: '+e.n+'. Agora toque em “Adicionar ao treino”.':''}
- tl.innerHTML=a.length?'<p class="m">Arraste pelo ☰ ou use ↑ ↓ para mudar a ordem. A numeração e o treino do aluno se atualizam sozinhos.</p>'+a.map(row).join(''):'<p class="m">Treino '+L+' vazio. Adicione exercícios abaixo.</p>'}
+ const all=a.length&&a.every(x=>OPEN.has(x));
+ tl.innerHTML=a.length?'<div class="tl-top"><p class="m">Toque no exercício para editar. Arraste pelo ☰ para mudar a ordem.</p><button data-all="1">'+(all?'Recolher todos ⌃':'Expandir todos ⌄')+'</button></div>'+a.map(row).join(''):'<p class="m">Treino '+L+' vazio. Adicione exercícios abaixo.</p>'}
 const tr1=tr;tr=function(){tr1();paint()};
 window.treinoMove=(i,j)=>{const a=S.tr[L].e;mv(a,i,j);sv();paint()};
 
 tl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,a=S.tr[L].e;
  if(d.up!=null){mv(a,+d.up,+d.up-1);sv();paint()}
  else if(d.dn!=null){mv(a,+d.dn,+d.dn+1);sv();paint()}
+ else if(d.all!=null){const al=a.length&&a.every(x=>OPEN.has(x));a.forEach(x=>al?OPEN.delete(x):OPEN.add(x));paint()}
  else if(d.ed!=null){const x=a[+d.ed];OPEN.has(x)?OPEN.delete(x):OPEN.add(x);paint()}
  else if(d.cdr!=null){const x=a[+d.cdr];delete x.cx;x.cd=1;fillCad();sv();paint()}
 });
@@ -79,8 +84,8 @@ tl.addEventListener('dragend',()=>{DRAG=null;paint()});
 document.getElementById('t5').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id=='addE'){const a=S.tr[L].e;if(a.length){OPEN.add(a[a.length-1]);paint()}}});
 // cadência padrão do treino
 const cd=document.createElement('div');cd.id='cdp';
-cd.innerHTML='<div class="g"><label>Cadência padrão — descida (segundos)<input id="cdex" inputmode="decimal" placeholder="Ex.: 3"></label><label>Cadência padrão — subida (segundos)<input id="cdco" inputmode="decimal" placeholder="Ex.: 2"></label></div><p class="m">Vale para todos os exercícios deste treino que você não editou, e os novos já entram com ela. Dá para editar em cada exercício.</p><button id="cdall">Aplicar a todos os exercícios</button>';
-tl.parentNode.insertBefore(cd,tl);
+cd.innerHTML='<details><summary>Cadência padrão do treino (opcional)</summary><div class="g"><label>Cadência padrão — descida (segundos)<input id="cdex" inputmode="decimal" placeholder="Ex.: 3"></label><label>Cadência padrão — subida (segundos)<input id="cdco" inputmode="decimal" placeholder="Ex.: 2"></label></div><p class="m">Vale para todos os exercícios deste treino que você não editou, e os novos já entram com ela. Dá para editar em cada exercício.</p><button id="cdall">Aplicar a todos os exercícios</button></details>';
+tl.parentNode.insertBefore(cd,tl.nextSibling);
 cd.addEventListener('input',e=>{const t=e.target;if(t.id!='cdex'&&t.id!='cdco')return;const v=num(t.value),k=t.id=='cdex'?'ex':'co';
  const c=Object.assign({},cdf());if(v==null)delete c[k];else c[k]=v;S.tr[L].cad=c;fillCad();sv();paint()});
 cd.addEventListener('click',e=>{if(e.target.id!='cdall')return;const a=S.tr[L].e;if(!a.length)return;
@@ -90,7 +95,7 @@ cd.addEventListener('click',e=>{if(e.target.id!='cdall')return;const a=S.tr[L].e
 const sel=document.getElementById('tex');
 if(sel){const lab=sel.closest('label'),row=lab.parentNode;lab.hidden=true;
  const bx=document.createElement('div');bx.id='exs';
- bx.innerHTML='<label>🔍 Buscar exercício<input id="tq" type="search" placeholder="Digite o nome ou o grupo muscular" autocomplete="off"></label><div id="tqr"></div><p class="m" id="tqs"></p>';
+ bx.innerHTML='<label><svg class="lp" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg> Buscar exercício<input id="tq" type="search" placeholder="Digite o nome ou o grupo muscular" autocomplete="off"></label><div id="tqr"></div><p class="m" id="tqs"></p>';
  row.parentNode.insertBefore(bx,row);
  const tq=document.getElementById('tq'),rs=document.getElementById('tqr');
  const draw=()=>{const q=nrm(tq.value).trim();if(!q){rs.innerHTML='';return}
