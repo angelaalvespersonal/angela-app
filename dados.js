@@ -51,7 +51,7 @@ if(hero)hero.outerHTML='<div class="wl"><img src="logo.png" alt="Ângela Alves P
 const qg=document.querySelector('#t6 .qa .g');if(qg){qg.insertAdjacentHTML('afterbegin','<button id="qf"><svg class="lp" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg> Buscar aluno</button>');qg.insertAdjacentHTML('beforeend','<button data-go="7">Dados pessoais</button>')}
 function greet(){const me=window.cloudMe,nm=first(me&&me.nome),d=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
  const wh=document.getElementById('wh'),wd=document.getElementById('wd');if(!wh||!wd)return;
- wh.textContent=nm?'Bem-vinda, '+nm+' 🧡':'Bem-vinda 🧡';
+ wh.textContent=nm?'Bem-vinda, '+nm+' <span style="color:#d99a8c">♥︎</span>':'Bem-vinda <span style="color:#d99a8c">♥︎</span>';
  wd.textContent=d.charAt(0).toUpperCase()+d.slice(1)}
 
 /* 3) aniversariantes */

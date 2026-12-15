@@ -7,7 +7,7 @@ const PERFIL=['nome','nasc','nasc_d','sexo','tel','end','urn','urp','urt','tsg',
 const ANAM=['ob','med','cro','les','ale','cir','q0','q1','q2','q3','q4','q5','lgpd','ver','ass','sa_ale','sa_cro','sa_acomp','sa_acomp_q','sa_med','sa_obs','parq1','parq2','parq3','parq4','parq5','parq6','parq7','pq_term','pq_ass','pq_data'];
 const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o&&o[k]!==undefined)r[k]=o[k]});return r};
 const snapOf=k=>k=='perfil'?pick(S.v,PERFIL):Object.assign(pick(S.v,ANAM),S.t!==undefined?{t:S.t}:{});
-const VER='v34';
+const VER='v43';
 const ov=document.getElementById('cl');
 const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;overflow-y:auto;padding:20px}
 #cl .bx{width:100%;max-width:360px;text-align:center;margin:auto}#cl h2{color:#d99a8c;margin:0 0 6px;font-weight:600}#cl p{margin:6px 0;color:#c9b8ad;font-size:14px}
@@ -16,7 +16,7 @@ const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;overflow-y:auto;pa
 #cl button.s{background:transparent;color:#d99a8c;border:1px solid #d99a8c}#cl .er{color:#ff9d8a;min-height:20px}
 #cbar{position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;background:#140d0a;color:#f3e9e2;font:14px system-ui,sans-serif;border-bottom:1px solid #3a2519}
 #cbar select{flex:1;min-width:0;padding:8px;border-radius:8px;background:#000;color:#fff;border:1px solid #5a3a36}#cbar button{padding:8px 12px;border-radius:8px;border:1px solid #d99a8c;background:transparent;color:#d99a8c;cursor:pointer}#cbar small{color:#c9b8ad}#cbar #cnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tb #tbs{order:-1}#cl button{display:block!important}#cbar button{display:inline-block!important}
-body.pro header,#tbs{display:none!important}body.pro .tabs{top:calc(var(--cbh,52px) + env(safe-area-inset-top,0px) + 12px)!important}body.nostu #cfind,body.nostu #cnm,body.nostu #cst{display:none!important}body.nostu #cbar{justify-content:flex-end}body.cb header{top:calc(var(--cbh,52px) + env(safe-area-inset-top,0px))}body.cb .tabs{top:calc(140px + var(--cbh,52px) + env(safe-area-inset-top,0px))}@media(min-width:820px){body.cb .tabs{top:calc(270px + var(--cbh,52px) + env(safe-area-inset-top,0px))}}body.cb::after{top:var(--cbh,52px)}
+body.pro header,#tbs{display:none!important}#nsb{margin:6px 0 14px;padding:14px 16px;border:1px solid var(--ac);border-radius:16px;background:rgba(217,154,140,.08)}#nsb b{display:block;font-size:16px;margin-bottom:2px}#nsb .m{display:block;margin-bottom:10px}#nsb input{width:100%;margin:0}#nsr button{display:block;width:100%;text-align:left;margin-top:6px}body.nostu .tab:not(#t6)>*{opacity:.4;pointer-events:none;user-select:none}body.pro .tabs{top:calc(var(--cbh,52px) + env(safe-area-inset-top,0px) + 12px)!important}body.nostu #cfind,body.nostu #cnm,body.nostu #cst{display:none!important}body.nostu #cbar{justify-content:flex-end}body.cb header{top:calc(var(--cbh,52px) + env(safe-area-inset-top,0px))}body.cb .tabs{top:calc(140px + var(--cbh,52px) + env(safe-area-inset-top,0px))}@media(min-width:820px){body.cb .tabs{top:calc(270px + var(--cbh,52px) + env(safe-area-inset-top,0px))}}body.cb::after{top:var(--cbh,52px)}
 #cl select{width:100%;box-sizing:border-box;margin:6px 0;padding:12px;border-radius:10px;border:1px solid #5a3a36;background:#140d0a;color:#fff;font-size:16px}
 #cl .tb2{display:flex;gap:6px}#cl .tb2 button{width:auto;flex:1;padding:9px 4px;font-size:13px}#cl .tb2 button.on{background:#d99a8c;color:#000}
 #cl .rw{display:flex;gap:6px;align-items:center}#cl .rw .o{flex:1;text-align:left}#cl .rw .t{width:auto;flex:0 0 auto;font-size:13px;padding:10px}#cl .rw span{flex:1;text-align:left}#cl .rw small{display:block;color:#c9b8ad}#cl .ok{color:#9be3b0}#cl .gr{text-align:left;margin:8px 0 0;font-size:13px;color:#c9b8ad}`;
@@ -39,24 +39,24 @@ function loginUI(msg){document.body.classList.remove('ro');
   if(!data.session)return m('Conta criada. Confirme o e-mail que enviamos e depois toque em Entrar.');start()}}
 
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-async function pickUI(inApp){ // área Alunos: ativos / inativos / aguardando acesso, busca e novo aluno
+async function pickUI(inApp,only,list){ // área Alunos: ativos / inativos / aguardando acesso, busca e novo aluno
  const[a,b]=await Promise.all([sb.from('profiles').select('id,nome,ativo').eq('role','student').order('nome'),sb.from('prereg').select('email,nome,created_at').is('claimed_at',null).order('nome')]);
  if(a.error){say('<p class="er">Erro ao listar alunos.</p><button id="lo">Sair</button>');$c('lo').onclick=logout;return}
  const stu=a.data||[],pend=b.error?[]:(b.data||[]);let tab='a',opening=false;
  const nAt=()=>stu.filter(x=>x.ativo!==false).length,nIn=()=>stu.filter(x=>x.ativo===false).length;
- say(`<img src="logo.png" alt="" style="width:100%;max-width:64px;display:block;margin:0 auto 6px"><h2>${inApp?'Buscar aluno':'Olá, '+esc(/\s/.test(String(me.nome||'').trim())?String(me.nome).trim().split(/\s+/)[0]:'Ângela')+' <span style="color:#d99a8c">♥︎</span>'}</h2>${inApp?'':'<p>Digite o nome do aluno para abrir o perfil.</p>'}<input id="qs" type="search" placeholder="Buscar aluno pelo nome…" autocomplete="off" enterkeyhint="search"><div id="ql"></div><p class="m" id="qn"></p><div class="tb2" id="qt"></div><button class="s" id="qnew">＋ Novo aluno</button>${inApp?'<button class="s" id="qx">Voltar ao painel</button>':''}<button class="s" id="lo">Sair da conta</button><p class="m" style="font-size:11px;margin-top:14px">Versão ${VER}</p>`);
+ say(`<div class="lg" style="margin:0 auto 12px"><img src="logo-ts.png" alt="" style="height:64px;width:auto"><b>Ângela Alves</b><i>Personal Trainer</i></div><h2>${list?'Alunos':inApp?'Buscar aluno':'Olá, '+esc(/\s/.test(String(me.nome||'').trim())?String(me.nome).trim().split(/\s+/)[0]:'Ângela')+' <span style="color:#d99a8c">♥︎</span>'}</h2>${list?'<p>Toque no nome para abrir o aluno, ou em Inativar para pausar o acesso dele.</p>':inApp?'':'<p>Digite o nome do aluno para abrir o perfil.</p>'}<input id="qs" type="search" placeholder="${list?'Filtrar pelo nome…':'Buscar aluno pelo nome…'}" autocomplete="off" enterkeyhint="search">${list?'<div class="tb2" id="qt" style="margin:6px 0 4px"></div>':''}<div id="ql"></div><p class="m" id="qn"></p>${list?'':'<div class="tb2" id="qt"></div>'}<button class="s" id="qnew">＋ Novo aluno</button>${inApp?'<button class="s" id="qx">Voltar ao painel</button>':''}<button class="s" id="lo">Sair da conta</button><p class="m" style="font-size:11px;margin-top:14px">Versão ${VER}</p>`);
  const draw=()=>{const q=norm($c('qs').value).trim();
-  $c('qt').innerHTML=[['a','Ativos',nAt()],['i','Inativos',nIn()],['p','Aguardando acesso',pend.length]].map(t=>`<button class="s${tab==t[0]?' on':''}" data-t="${t[0]}">${t[1]} (${t[2]})</button>`).join('');
+  $c('qt').innerHTML=only?'':[['a','Ativos',nAt()],['i','Inativos',nIn()]].map(t=>`<button class="s${tab==t[0]?' on':''}" data-t="${t[0]}">${t[1]} (${t[2]})</button>`).join('');
   let h='';
-  if(q){
+  if(q||only||list){
    if(tab=='p')h+=pend.filter(x=>norm(x.nome).includes(q)||norm(x.email).includes(q)).map(x=>`<div class="rw"><span>${esc(x.nome)}<small>${esc(x.email)} · aguardando criar a conta</small></span><button class="s t" data-rm="${esc(x.email)}">Remover</button></div>`).join('');
    else h+=stu.filter(x=>(tab=='i')==(x.ativo===false)&&norm(x.nome).includes(q)).map(x=>`<div class="rw"><button class="s o" data-id="${x.id}">${inApp&&x.id==sid?'✓ ':''}${esc(x.nome||'Sem nome')}</button><button class="s t" data-tg="${x.id}">${x.ativo===false?'Reativar':'Inativar'}</button></div>`).join('')}
   $c('ql').innerHTML=h;
   const tot=tab=='p'?pend.length:tab=='i'?nIn():nAt(),found=$c('ql').querySelectorAll('.rw').length;
-  $c('qn').textContent=!q?(tot?'Digite o nome do aluno para buscar. Os nomes só aparecem na pesquisa.':(tab=='a'&&!stu.length&&!pend.length?'Nenhum aluno cadastrado ainda. Use “Novo aluno” ou peça para criarem a conta pelo link do app.':'Nenhum aluno nesta lista.')):(found?'':'Nenhum aluno encontrado.');
+  $c('qn').textContent=list?(found?'':(q?'Nenhum aluno encontrado.':tab=='i'?'Nenhum aluno inativo.':'Nenhum aluno ativo ainda. Use “Novo aluno” ou peça para criarem a conta pelo link do app.')):!q?(tot?'Digite o nome do aluno para buscar. Os nomes só aparecem na pesquisa.':(tab=='a'&&!stu.length&&!pend.length?'Nenhum aluno cadastrado ainda. Use “Novo aluno” ou peça para criarem a conta pelo link do app.':'Nenhum aluno nesta lista.')):(found?'':'Nenhum aluno encontrado.');
   $c('qt').querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{tab=x.dataset.t;draw()});
   ov.querySelectorAll('[data-id]').forEach(x=>x.onclick=async()=>{if(opening)return;opening=true;const al=stu.find(y=>y.id==x.dataset.id);
-   say('<img src="logo.png" alt="" style="width:100%;max-width:64px;display:block;margin:0 auto 6px"><h2>Abrindo '+esc((al&&al.nome)||'aluno')+'…</h2><p>Carregando os dados.</p>');
+   say('<div class="lg" style="margin:0 auto 12px"><img src="logo-ts.png" alt="" style="height:64px;width:auto"><b>Ângela Alves</b><i>Personal Trainer</i></div><h2>Abrindo '+esc((al&&al.nome)||'aluno')+'…</h2><p>Carregando os dados.</p>');
    try{await flush()}catch(e){}ss('cloud_sid',x.dataset.id);ss('cloud_loaded',null);location.reload()});
   ov.querySelectorAll('[data-tg]').forEach(x=>x.onclick=async()=>{const al=stu.find(y=>y.id==x.dataset.tg);if(!al)return;const novo=al.ativo===false;
    if(!novo&&!confirm('Inativar '+(al.nome||'este aluno')+'? Nenhum dado é apagado. O acesso dele fica pausado até você reativar.'))return;
@@ -66,12 +66,12 @@ async function pickUI(inApp){ // área Alunos: ativos / inativos / aguardando ac
    const{error}=await sb.from('prereg').delete().eq('email',x.dataset.rm);if(error){$c('qn').textContent='Não foi possível remover.';return}
    const k=pend.findIndex(y=>y.email==x.dataset.rm);if(k>=0)pend.splice(k,1);draw()})};
  $c('qs').oninput=draw;$c('qs').onkeydown=e=>{if(e.key=='Enter'){const f=ov.querySelectorAll('#ql [data-id]');if(f.length==1)f[0].click();else $c('qs').blur()}};draw();$c('lo').onclick=logout;$c('qnew').onclick=()=>newStudentUI(inApp);
- if(inApp)$c('qx').onclick=()=>{ov.style.display='none';ov.innerHTML=''};else $c('qs').focus()}
+ if(inApp)$c('qx').onclick=()=>{ov.style.display='none';ov.innerHTML='';loadStats()};else $c('qs').focus()}
 const parseBR=t=>{const m=String(t||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const d=new Date(m[3]+'-'+m[2]+'-'+m[1]+'T12:00');
  if(isNaN(d)||d.getDate()!=+m[1]||d>new Date()||+m[3]<1900)return null;return m[3]+'-'+m[2]+'-'+m[1]};
 function newStudentUI(inApp){ // pré-cadastro: quando o aluno criar a conta com o mesmo e-mail, os dados se ligam sozinhos
  const I=(id,ph,x='')=>`<input id="${id}" placeholder="${ph}" ${x}>`;
- say(`<img src="logo.png" alt="" style="width:100%;max-width:56px;display:block;margin:0 auto 6px"><h2>＋ Novo aluno</h2>
+ say(`<div class="lg" style="margin:0 auto 12px"><img src="logo-ts.png" alt="" style="height:56px;width:auto"><b>Ângela Alves</b><i>Personal Trainer</i></div><h2>＋ Novo aluno</h2>
   ${I('nn','Nome completo *','autocomplete="off"')}${I('ne','E-mail *','type="email" autocomplete="off"')}${I('nb','Data de nascimento (dd/mm/aaaa)','inputmode="numeric" maxlength="10"')}
   <select id="nx"><option value="">Sexo</option><option value="M">Masculino</option><option value="F">Feminino</option></select>
   ${I('nt','Telefone','type="tel"')}${I('nw','WhatsApp','type="tel"')}
@@ -100,7 +100,7 @@ window.cloudUpload=async blob=>{if(role!='professional')throw new Error('sem per
  const{error}=await sb.storage.from('exercicios').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return sb.storage.from('exercicios').getPublicUrl(path).data.publicUrl};
 window.cloudSetAtivo=async v=>{if(role!='professional'||!sid||sid==me.id)return;const{error}=await sb.from('profiles').update({ativo:v}).eq('id',sid);if(error)throw error;window.cloudCtx.ativo=v};
 window.cloudFind=()=>{if(role!='professional')return;const q=document.getElementById('hxq');if(q&&document.body.classList.contains('nostu')&&q.offsetParent){window.scrollTo(0,0);q.focus();return}pickUI(true)};
-window.cloudReload=()=>loadStats();window.cloudHome=async()=>{try{await flush()}catch(e){}ss('cloud_sid',null);ss('cloud_loaded',null);location.reload()};window.cloudManage=()=>{if(role=='professional')pickUI(true)};
+window.cloudReload=()=>loadStats();window.cloudHome=async()=>{try{await flush()}catch(e){}try{localStorage.removeItem('ts');localStorage.removeItem('ts_ph')}catch(e){}ss('cloud_sid',null);ss('cloud_loaded',null);location.reload()};window.cloudManage=()=>{if(role=='professional')pickUI(true,false,true)};
 
 async function loadFull(){ // 1ª fase: baixa tudo do aluno e grava onde o app já lê (então recarrega)
  const[r,e,pf]=await Promise.all([sb.from('records').select('data').eq('student_id',sid).maybeSingle(),sb.from('entries').select('id,kind,data,created_at').eq('student_id',sid).order('created_at'),sb.from('profiles').select('nome').eq('id',sid).maybeSingle()]);
@@ -185,14 +185,26 @@ async function logout(){try{await flush()}catch(e){}await sb.auth.signOut();try{
 
 async function bar(){
  const b=document.createElement('div');b.id='cbar';
- if(role=='professional'){let nm='Aluno';if(sid){const{data}=await sb.from('profiles').select('nome').eq('id',sid).maybeSingle();nm=(data&&data.nome)||S.v.nome||'Aluno'}else nm='';
+ if(role=='professional'){let nm='Aluno';if(sid){const{data}=await sb.from('profiles').select('nome').eq('id',sid).maybeSingle();nm=(data&&data.nome)||S.v.nome||'Aluno';window.cloudStudentName=nm;if(window.homeHead)window.homeHead()}else nm='';
   document.body.classList.add('pro');b.innerHTML=`<button id="cfind">← Início</button><span id="cnm">${esc(nm)}</span><small id="cst"></small><button id="cout">Sair</button>`;
 }
  else b.innerHTML=`<span>Olá, ${esc(me.nome||'aluno')}</span><small id="cst"></small><button id="cout">Sair</button>`;
  document.body.insertBefore(b,document.body.firstChild);document.body.classList.add('cb');document.documentElement.style.setProperty('--cbh',(b.offsetHeight||52)+'px');
  $c('cout').onclick=logout;
  if(role=='professional'){$c('cfind').onclick=window.cloudHome;
-  document.getElementById('tb').addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.i;if(window.cloudNoStudent&&i!=null&&i!='0'){e.stopImmediatePropagation();e.preventDefault();const q=document.getElementById('hxq'),bx=document.getElementById('hxr');window.scrollTo(0,0);if(bx){bx.hidden=false;bx.innerHTML='<p class="hx-no">Escolha um aluno na busca para abrir esta aba.</p>'}if(q)q.focus()}},true)}}
+  // abas laterais abrem sem aluno: faixa de busca no topo e conteúdo apenas para visualização
+  (()=>{const main=document.querySelector('main');if(!main)return;const nb=document.createElement('div');nb.id='nsb';nb.hidden=true;
+   nb.innerHTML='<b>Nenhum aluno aberto</b><span class="m">Busque um aluno para ver e editar esta aba.</span><input id="nsq" type="search" placeholder="Buscar aluno pelo nome…" autocomplete="off"><div id="nsr"></div>';main.insertBefore(nb,main.firstChild);
+   const upd=()=>{const h=document.getElementById('t6');nb.hidden=!(window.cloudNoStudent&&h&&h.hidden)};
+   document.getElementById('tb').addEventListener('click',()=>setTimeout(upd,0));upd();
+   const res=()=>{const q=norm(document.getElementById('nsq').value).trim(),box=document.getElementById('nsr');if(!q){box.innerHTML='';return}
+    if(!window.cloudStudents&&window.cloudReload)window.cloudReload();
+    const L=(window.cloudStudents||[]).filter(x=>norm(x.nome).includes(q)).sort((x,y)=>(y.ativo-x.ativo)).slice(0,8);
+    box.innerHTML=L.length?L.map(x=>'<button type="button" class="s" data-open="'+x.id+'"><span></span>'+(x.ativo?'':' <em>inativo</em>')+'</button>').join(''):'<p class="m">'+(window.cloudStudents?'Nenhum aluno encontrado.':'Carregando alunos…')+'</p>';
+    box.querySelectorAll('[data-open]').forEach((bt,i)=>bt.querySelector('span').textContent=L[i].nome)};
+   document.getElementById('nsq').addEventListener('input',res);window.addEventListener('hstats',()=>{if(document.getElementById('nsq').value.trim())res()});
+   nb.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o&&window.cloudOpen){o.disabled=true;window.cloudOpen(o.dataset.open)}});
+   document.getElementById('nsq').addEventListener('keydown',e=>{if(e.key=='Enter'){const f=document.querySelector('#nsr [data-open]');if(f)f.click()}})})()}}
 
 async function start(){
  try{
@@ -200,7 +212,7 @@ async function start(){
   const{data:p,error}=await sb.from('profiles').select('id,nome,role,ativo').eq('id',session.user.id).maybeSingle();
   if(error||!p)throw new Error(error?error.message:'perfil não encontrado');
   me=p;role=p.role;
-  if(role=='student'&&p.ativo===false){say('<img src="logo.png" alt="" style="width:100%;max-width:64px;display:block;margin:0 auto 6px"><h2>Acesso pausado</h2><p>Seu acesso está pausado no momento. Fale com a Ângela para reativar. Seus dados continuam guardados.</p><button id="lo">Sair</button>');$c('lo').onclick=logout;return}
+  if(role=='student'&&p.ativo===false){say('<div class="lg" style="margin:0 auto 12px"><img src="logo-ts.png" alt="" style="height:64px;width:auto"><b>Ângela Alves</b><i>Personal Trainer</i></div><h2>Acesso pausado</h2><p>Seu acesso está pausado no momento. Fale com a Ângela para reativar. Seus dados continuam guardados.</p><button id="lo">Sair</button>');$c('lo').onclick=logout;return}
   if(role=='professional'){sid=sg('cloud_sid');if(sid==me.id){ss('cloud_sid',null);ss('cloud_loaded',null);sid=null}if(!sid){window.cloudNoStudent=true;document.body.classList.add('nostu')}}else sid=p.id;
   if(!window.cloudNoStudent&&sg('cloud_loaded')!=sid){say('<p>Carregando seus dados…</p>');await loadFull();ss('cloud_loaded',sid);location.reload();return}
   if(!window.cloudNoStudent)await loadMaps();window.cloudMe=me;

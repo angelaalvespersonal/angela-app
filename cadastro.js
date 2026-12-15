@@ -2,7 +2,7 @@
 (function(){
 const st=document.createElement('style');
 st.textContent=`.yn{display:flex;gap:8px;margin:6px 0}.yn label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--in);cursor:pointer;margin:0}
-.yn input{width:auto;margin:0}.yn label:has(input:checked){border-color:var(--ac);background:rgba(205,127,90,.18)}
+.yn input{width:auto;margin:0}.yn label:has(input:checked){border-color:var(--ac);background:rgba(217,154,140,.18)}
 .warn{border:2px solid #e0a14a!important;background:rgba(224,161,74,.07)}.warn .eb{color:#f0b866;font-weight:700;letter-spacing:.04em}
 .pq{padding:10px 0;border-bottom:1px solid var(--bd)}.pq p{margin:0 0 4px}.sq{padding:8px 0}.sq>b{display:block}
 details.c0{margin-top:10px}details.c0 summary{cursor:pointer;color:var(--mu)}`;

@@ -6,11 +6,11 @@ body.aluno main{margin-left:var(--sw)!important;padding:0 12px 150px!important}
 body.aluno #tb,body.aluno #t6,body.aluno #t2,body.aluno #t5,body.aluno #mdc,body.aluno #t1 details{display:none!important}
 #sh,#sp,#sav{display:none}#sh.on,#sp.on,#sav.on{display:block}
 #sh h2,#sp h2,#sav h2{margin:4px 0 2px}.hi{color:var(--mu,#c9b8ad);margin:0 0 10px}
-.alh{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.alh .alg{display:block;width:112px;max-width:42%;height:auto;flex:none;margin:0}.alh h2{margin:0 0 2px}.alh .hi{margin:0}
+.alh{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.alh .alg{display:block;height:88px;width:auto;flex:none;margin:0}.alh h2{margin:0 0 2px}.alh .hi{margin:0}
 .fd p{margin:6px 0 0;font-size:16px;line-height:1.4;font-style:italic}.ring{display:flex;align-items:center;gap:14px}.ring svg{flex:none}.ring b{font-size:22px}
 .xc{border:1px solid var(--bd,#3a2519);border-radius:16px;padding:14px;margin:10px 0;background:var(--in,#140d0a)}
 .xc.dn{border-color:var(--ok,#5fbf8a)}.xc h3{margin:0 0 2px;font-size:17px}.xc small{color:var(--mu,#c9b8ad)}
-.xg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.xg label{font-size:12px;color:var(--mu,#c9b8ad)}.xg input{width:100%;box-sizing:border-box;font-size:18px;padding:10px;margin-top:3px}
+.wt{padding:12px 14px}.wtr{display:flex;align-items:baseline;justify-content:space-between}.wtr span{font-size:13px;color:var(--mu,#c9b8ad);letter-spacing:.04em}.wtr b{font:500 34px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:'lnum','tnum';color:var(--tx,#f3ece6)}.wtb{display:flex;gap:8px;margin-top:10px}.wtb button{flex:1;padding:10px 0}.xg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.xg label{font-size:12px;color:var(--mu,#c9b8ad)}.xg input{width:100%;box-sizing:border-box;font-size:18px;padding:10px;margin-top:3px}
 .st2{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.st2 button{min-width:46px;padding:10px 0;border-radius:12px}.st2 button.on{background:var(--ac,#d99a8c);color:#000;border-color:transparent;font-weight:700}
 .lt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .tl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.tile{text-align:left;border:1px solid var(--bd,#3a2519);background:var(--in,#140d0a);border-radius:16px;padding:14px;color:var(--tx,#f4f0fb);line-height:1.35}.tile small{display:block;color:var(--mu,#c9b8ad)}
@@ -49,11 +49,24 @@ function startRest(s){tone();clearInterval(rest.t);rest.end=Date.now()+s*1000;co
  const tick=()=>{const r=Math.max(0,Math.ceil((rest.end-Date.now())/1000));el.querySelector('b').textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
   if(r<=0){clearInterval(rest.t);el.className='on fim';el.querySelector('span').textContent='Descanso concluído! Próxima série.';beep();setTimeout(()=>{if(Date.now()>rest.end)el.className=''},6000)}else el.querySelector('span').textContent='Descansando…'};tick();rest.t=setInterval(tick,250)}
 
+/* cronômetro do treino (tempo total; sobrevive a recarregar a página) */
+const WTK='ts_wt';
+const wtGet=()=>{try{const o=JSON.parse(localStorage.getItem(WTK)||'null');if(o&&typeof o=='object')return{run:!!o.run,start:+o.start||0,acc:+o.acc||0}}catch(e){}return{run:false,start:0,acc:0}};
+const wtSet=o=>{try{localStorage.setItem(WTK,JSON.stringify(o))}catch(e){}};
+const wtSec=()=>{const o=wtGet();return Math.max(0,Math.floor(o.acc+(o.run?(Date.now()-o.start)/1000:0)))};
+const wtFmt=n=>{const h=Math.floor(n/3600),m=Math.floor(n%3600/60),x=n%60,p=v=>String(v).padStart(2,'0');return(h?h+':':'')+p(m)+':'+p(x)};
+function wtStart(){const o=wtGet();if(!o.run)wtSet({run:true,start:Date.now(),acc:o.acc})}
+function wtPause(){const o=wtGet();if(o.run)wtSet({run:false,start:0,acc:o.acc+(Date.now()-o.start)/1000})}
+function wtReset(){wtSet({run:false,start:0,acc:0})}
+function wtTick(){const el=document.getElementById('wtt');if(el)el.textContent=wtFmt(wtSec());const g=document.getElementById('wtg');if(g)g.textContent=wtGet().run?'Pausar':(wtSec()?'Continuar':'Iniciar')}
+setInterval(wtTick,500);
+function wtCard(){return`<div class="c wt"><div class="wtr"><span>⏱ Tempo de treino</span><b id="wtt">${wtFmt(wtSec())}</b></div><div class="wtb"><button class="p" id="wtg" data-wt="go">${wtGet().run?'Pausar':(wtSec()?'Continuar':'Iniciar')}</button><button data-wt="rz">Zerar</button></div></div>`}
+
 /* Hoje */
 let VIEW='v';
 function restCard(){const rd=rsec();return`<div class="c"><h3>Descanso entre séries</h3><p class="hi">Usado quando o exercício não tem descanso definido.</p><div class="lt">${[30,45,60,90,120].map(s=>`<button data-rs="${s}" class="${s==rd?'on':''}">${s}s</button>`).join('')}</div></div>`}
 function hoje(){const sh=$a('sh'),L1=L0||pickLetter(),w=wk(),m=meta(),p=Math.min(1,w/m),R=30,C=2*Math.PI*R;
- let o=`<div class="alh"><img class="alg" src="logo.png" alt="Ângela Alves Personal Trainer"><div><h2>Olá, ${esc(first(U&&U.nome||S.v.nome))} <span style="color:#d99a8c">♥︎</span></h2><p class="hi">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p></div></div><div class="c fd"><span class="eb">💬 Frase do dia</span><p>“${esc(fraseDia())}”</p></div>`;
+ let o=`<div class="alh"><div class="lg"><img class="alg" src="logo-ts.png" alt="Ângela Alves"><b>Ângela Alves</b><i>Personal Trainer</i></div><div><h2>Olá, ${esc(first(U&&U.nome||S.v.nome))} <span style="color:#d99a8c">♥︎</span></h2><p class="hi">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p></div></div><div class="c fd"><span class="eb">💬 Frase do dia</span><p>“${esc(fraseDia())}”</p></div>`;
  if(!cadOk())o+=`<div class="c" style="border-color:var(--ac,#d99a8c)"><b>💛 Complete seu cadastro</b><p class="hi">Seus dados e a anamnese ajudam a Ângela a cuidar melhor de você.</p><button class="p" id="cad">Preencher agora</button></div>`;
  if(true){const hj=(S.ses||[]).filter(r=>String(r.d).slice(0,10)==today()),bad=hj.length&&fl(hj[hj.length-1]).length;
   o+=`<div class="c"${bad?' style="border-color:var(--wa,#ff9090)"':''}><b>🩺 Aferições</b>${bad?'<p class="w">Sua última aferição de hoje ficou fora do limite combinado. Não treine agora e fale com a Ângela. Se passar mal, procure um médico.</p>':'<p class="hi">Registre pressão, frequência e glicemia antes e depois do treino.</p>'}<button class="p" id="goses">Registrar aferição</button></div>`}
@@ -65,7 +78,7 @@ function hoje(){const sh=$a('sh'),L1=L0||pickLetter(),w=wk(),m=meta(),p=Math.min
   sh.innerHTML='<h2>Treinos</h2>'+o};
  if(!a.length){o+='<div class="c"><p>Seu treino ainda não foi montado. Fale com a Ângela. 💬</p></div>'+restCard();fin();return}
  L0=L1;const t=S.tr[L1],td=today();
- o+=`<div class="c"><h3>Treino de hoje</h3><div class="lt">${a.map(l=>`<button data-l2="${l}" class="${l==L1?'on':''}">Treino ${l}</button>`).join('')}</div><p class="hi">${esc(t.t||'Treino '+L1)}</p></div>`;
+ o+=`<div class="c"><h3>Treino de hoje</h3><div class="lt">${a.map(l=>`<button data-l2="${l}" class="${l==L1?'on':''}">Treino ${l}</button>`).join('')}</div><p class="hi">${esc(t.t||'Treino '+L1)}</p></div>`+wtCard();
  let any=false;
  o+=t.e.map((x,xi)=>{const e=S.lib.find(y=>y.id==x.id);if(!e)return'';const m2=String(x.s||'').match(/(\d+)\s*[x×X]\s*(\d+)/),ns=(parseInt(x.se)||(m2?+m2[1]:3)),nr=(x.re!=null&&x.re!==''?x.re:(m2?m2[2]:'')),cad=window.cadText?window.cadText(x):'',
   lastL=S.lg.slice().reverse().find(g=>g.x==x.id),dn=S.lg.find(g=>g.d==td&&g.l==L1&&g.x==x.id);
@@ -89,7 +102,8 @@ document.addEventListener('click',e=>{
  if(b.dataset.rs){try{localStorage.setItem('ts_rest',b.dataset.rs)}catch(e){}hoje();return}
  if(b.id=='cad'){sss('cad_skip','');wizard(1);return}
  if(b.dataset.l2){L0=b.dataset.l2;hoje();return}
- if(b.dataset.set!=null){const was=b.classList.contains('on');b.classList.toggle('on');if(!was){const xc=b.closest('[data-de]');startRest(xc?+xc.dataset.de:rsec())}return}
+ if(b.dataset.wt){if(b.dataset.wt=='go'){wtGet().run?wtPause():wtStart()}else if(!wtSec()||confirm('Zerar o cronômetro do treino?')){wtReset()}wtTick();return}
+ if(b.dataset.set!=null){const was=b.classList.contains('on');b.classList.toggle('on');if(!was){if(!wtGet().run&&!wtSec())wtStart();wtTick();const xc=b.closest('[data-de]');startRest(xc?+xc.dataset.de:rsec())}return}
  if(b.dataset.ok){const card=b.closest('.xc'),id=b.dataset.ok,c=parseFloat(String(card.querySelector('[data-c]').value).replace(',','.')),r=parseInt(card.querySelector('[data-r]').value),
    s=card.querySelectorAll('.st2 button.on').length||+b.dataset.ns;if(!(c>=0)||!(r>0)){card.querySelector('[data-c]').focus();return}
    const d=today();S.lg.push({d,l:L0,x:id,c,s,r,i:null,du:null,de:null,v:c*s*r});S.ck[d]=L0;sv();hoje();return}
@@ -99,7 +113,7 @@ document.addEventListener('click',e=>{
   const ob=(($a('tobs')||{}).value||'').trim(),pd=n=>String(n).padStart(2,'0'),tt=new Date();
   if(v!=null)S.lg.forEach(g=>{if(g.d==d&&g.l==L0&&g.i==null)g.i=v});
   if(v!=null&&window.pseSave){window.pseSave({tp:'sessao',n:v,l:L0});window.pseReset('sessao')}
-  S.tz=S.tz||[];if(!S.tz.some(z=>z.d==d&&z.l==L0))S.tz.push({d,h:pd(tt.getHours())+':'+pd(tt.getMinutes()),l:L0,n:S.lg.filter(g=>g.d==d&&g.l==L0).length,ob,i:v});
+  S.tz=S.tz||[];if(!S.tz.some(z=>z.d==d&&z.l==L0)){const du=Math.round(wtSec()/60);S.tz.push(Object.assign({d,h:pd(tt.getHours())+':'+pd(tt.getMinutes()),l:L0,n:S.lg.filter(g=>g.d==d&&g.l==L0).length,ob,i:v},du>0?{du}:{}))}wtReset();
   S.ck[d]=L0;sv();clearInterval(rest.t);$a('rest').className='';
   hoje();$a('sh').insertAdjacentHTML('afterbegin','<div class="c" style="border-color:#5fbf8a"><b>Treino concluído! 🎉</b><br><small>Ótimo trabalho. Descanse e hidrate-se.</small></div>');scrollTo(0,0)}});
 

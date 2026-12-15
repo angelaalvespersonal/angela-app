@@ -1,7 +1,7 @@
 /* Relatório individual em PDF (gerado no próprio aparelho; a biblioteca jsPDF é carregada só quando o botão é usado) */
 (function(){
 const JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-const COP=[205,127,90],INK=[30,24,22],MUT=[110,100,95],LIN=[210,200,195];
+const COP=[201,135,120],INK=[30,24,22],MUT=[110,100,95],LIN=[210,200,195];
 const nf=(v,d=1)=>typeof v=='number'&&isFinite(v)?v.toFixed(d).replace('.',','):'—';
 const fd=d=>d?d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'—';
 const sg=(v,d=1)=>(v>0?'+':'')+nf(v,d);
