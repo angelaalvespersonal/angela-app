@@ -7,7 +7,7 @@ body.aluno #tb,body.aluno #t6,body.aluno #t2,body.aluno #t5,body.aluno #mdc,body
 #sh,#sp,#sav{display:none}#sh.on,#sp.on,#sav.on{display:block}
 #sh h2,#sp h2,#sav h2{margin:4px 0 2px}.hi{color:var(--mu,#c9b8ad);margin:0 0 10px}
 .alh{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.alh .alg{display:block;height:88px;width:auto;flex:none;margin:0}.alh h2{margin:0 0 2px}.alh .hi{margin:0}
-.fd p{margin:6px 0 0;font-size:16px;line-height:1.4;font-style:italic}.ring{display:flex;align-items:center;gap:14px}.ring svg{flex:none}.ring b{font-size:22px}
+.fd p{margin:6px 0 0;font-size:16px;line-height:1.4;font-style:italic}.c.fd{border:1px solid rgba(232,165,150,.35);border-left:4px solid #e8a596;background:linear-gradient(90deg,rgba(232,165,150,.14),rgba(232,165,150,.04));padding:14px 16px}.c.fd .eb{color:#e8a596;font-size:11px;letter-spacing:.14em;text-transform:uppercase}.c.fd p{font-size:19.5px!important;color:var(--tx,#f3ece6)}.ring{display:flex;align-items:center;gap:14px}.ring svg{flex:none}.ring b{font-size:22px}
 .xc{border:1px solid var(--bd,#3a2519);border-radius:16px;padding:14px;margin:10px 0;background:var(--in,#140d0a)}
 .xc.dn{border-color:var(--ok,#5fbf8a)}.xc h3{margin:0 0 2px;font-size:17px}.xc small{color:var(--mu,#c9b8ad)}
 .wt{padding:12px 14px}.wtr{display:flex;align-items:baseline;justify-content:space-between}.wtr span{font-size:13px;color:var(--mu,#c9b8ad);letter-spacing:.04em}.wtr b{font:500 34px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:'lnum','tnum';color:var(--tx,#f3ece6)}.wtb{display:flex;gap:8px;margin-top:10px}.wtb button{flex:1;padding:10px 0}.xg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.xg label{font-size:12px;color:var(--mu,#c9b8ad)}.xg input{width:100%;box-sizing:border-box;font-size:18px;padding:10px;margin-top:3px}
@@ -66,7 +66,7 @@ function wtCard(){return`<div class="c wt"><div class="wtr"><span>⏱ Tempo de t
 let VIEW='v';
 function restCard(){const rd=rsec();return`<div class="c"><h3>Descanso entre séries</h3><p class="hi">Usado quando o exercício não tem descanso definido.</p><div class="lt">${[30,45,60,90,120].map(s=>`<button data-rs="${s}" class="${s==rd?'on':''}">${s}s</button>`).join('')}</div></div>`}
 function hoje(){const sh=$a('sh'),L1=L0||pickLetter(),w=wk(),m=meta(),p=Math.min(1,w/m),R=30,C=2*Math.PI*R;
- let o=`<div class="alh"><div class="lg"><img class="alg" src="logo-ts.png" alt="Ângela Alves"><b>Ângela Alves</b><i>Personal Trainer</i></div><div><h2>Olá, ${esc(first(U&&U.nome||S.v.nome))} <span style="color:#d99a8c">♥︎</span></h2><p class="hi">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p></div></div><div class="c fd"><span class="eb">💬 Frase do dia</span><p>“${esc(fraseDia())}”</p></div>`;
+ let o=`<div class="alh"><div class="lg"><img class="alg" src="logo-ts.png" alt="Ângela Alves"><b>Ângela Alves</b><i>Personal Trainer</i></div><div><h2>Olá, ${esc(first(U&&U.nome||S.v.nome))} <span style="color:#d99a8c">♥︎</span></h2><p class="hi">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p></div></div><div class="c fd"><span class="eb">Frase do dia</span><p>“${esc(fraseDia())}”</p></div>`;
  if(!cadOk())o+=`<div class="c" style="border-color:var(--ac,#d99a8c)"><b>💛 Complete seu cadastro</b><p class="hi">Seus dados e a anamnese ajudam a Ângela a cuidar melhor de você.</p><button class="p" id="cad">Preencher agora</button></div>`;
  if(true){const hj=(S.ses||[]).filter(r=>String(r.d).slice(0,10)==today()),bad=hj.length&&fl(hj[hj.length-1]).length;
   o+=`<div class="c"${bad?' style="border-color:var(--wa,#ff9090)"':''}><b>🩺 Aferições</b>${bad?'<p class="w">Sua última aferição de hoje ficou fora do limite combinado. Não treine agora e fale com a Ângela. Se passar mal, procure um médico.</p>':'<p class="hi">Registre pressão, frequência e glicemia antes e depois do treino.</p>'}<button class="p" id="goses">Registrar aferição</button></div>`}
@@ -78,7 +78,7 @@ function hoje(){const sh=$a('sh'),L1=L0||pickLetter(),w=wk(),m=meta(),p=Math.min
   sh.innerHTML='<h2>Treinos</h2>'+o};
  if(!a.length){o+='<div class="c"><p>Seu treino ainda não foi montado. Fale com a Ângela. 💬</p></div>'+restCard();fin();return}
  L0=L1;const t=S.tr[L1],td=today();
- o+=`<div class="c"><h3>Treino de hoje</h3><div class="lt">${a.map(l=>`<button data-l2="${l}" class="${l==L1?'on':''}">Treino ${l}</button>`).join('')}</div><p class="hi">${esc(t.t||'Treino '+L1)}</p></div>`+wtCard();
+ o+=`<div class="c"><h3>Treino de hoje</h3><div class="lt">${a.map(l=>`<button data-l2="${l}" class="${l==L1?'on':''}">Treino ${l}</button>`).join('')}</div><p class="hi">${esc(t.t||'Treino '+L1)}</p></div>`+wtCard()+`<div class="c"><b>Aferições</b><p class="hi">Pressão, frequência e glicemia antes e depois do treino.</p><button class="p" id="goses">Registrar aferição</button></div>`;
  let any=false;
  o+=t.e.map((x,xi)=>{const e=S.lib.find(y=>y.id==x.id);if(!e)return'';const m2=String(x.s||'').match(/(\d+)\s*[x×X]\s*(\d+)/),ns=(parseInt(x.se)||(m2?+m2[1]:3)),nr=(x.re!=null&&x.re!==''?x.re:(m2?m2[2]:'')),cad=window.cadText?window.cadText(x):'',
   lastL=S.lg.slice().reverse().find(g=>g.x==x.id),dn=S.lg.find(g=>g.d==td&&g.l==L1&&g.x==x.id);
@@ -89,7 +89,7 @@ function hoje(){const sh=$a('sh'),L1=L0||pickLetter(),w=wk(),m=meta(),p=Math.min
   ${dn?`<p>Feito: <b>${dn.c} kg × ${dn.s}×${dn.r}</b> <button data-undo="${esc(x.id)}">Desfazer</button></p>`:
   `<div class="xg"><label>Carga (kg)<input data-c inputmode="decimal" value="${lastL?lastL.c:(isNaN(prx)?'':prx)}"></label><label>Repetições<input data-r inputmode="numeric" value="${rep0}"></label></div>
   <small>Toque a cada série concluída (inicia o descanso):</small><div class="st2">${Array.from({length:ns},(_,i)=>`<button data-set="${i}">${i+1}</button>`).join('')}</div><button class="p" data-ok="${esc(x.id)}" data-ns="${ns}">Concluir exercício</button>`}</div>`}).join('');
- if(any){const pc=window.pseCfg?window.pseCfg():{on:false};o+=`<div class="c"><h3>Finalizar treino</h3>${pc.on&&pc.mode=='sessao'&&window.pseHTML?window.pseHTML('sessao'):''}<label>Observações do treino (opcional)<textarea id="tobs" rows="2" placeholder="Como se sentiu, dores, dificuldades…"></textarea></label><br><button class="p" id="fim">Finalizar treino 💪</button></div>`}
+ if(any){const pc=window.pseCfg?window.pseCfg():{on:false};o+=`<div class="c"><h3>Finalizar treino</h3>${pc.on&&window.pseHTML?window.pseHTML('sessao'):''}<label>Observações do treino (opcional)<textarea id="tobs" rows="2" placeholder="Como se sentiu, dores, dificuldades…"></textarea></label><br><button class="p" id="fim">Finalizar treino 💪</button></div>`}
  o+=restCard();fin()}
 
 document.addEventListener('click',e=>{
@@ -109,7 +109,7 @@ document.addEventListener('click',e=>{
    const d=today();S.lg.push({d,l:L0,x:id,c,s,r,i:null,du:null,de:null,v:c*s*r});S.ck[d]=L0;sv();hoje();return}
  if(b.dataset.undo){const d=today(),i=S.lg.findIndex(g=>g.d==d&&g.l==L0&&g.x==b.dataset.undo);if(i>=0){S.lg.splice(i,1);if(!S.lg.some(g=>g.d==d&&g.l==L0))delete S.ck[d];sv();hoje()}return}
  if(b.id=='fim'){const d=today(),pc=window.pseCfg?window.pseCfg():{on:false};let v=null;
-  if(pc.on&&pc.mode=='sessao'&&window.pseSel){v=window.pseSel('sessao');if(v==null){window.pseWarn('sessao');return}}
+  if(pc.on&&window.pseSel){v=window.pseSel('sessao');if(v==null&&pc.mode=='sessao'){window.pseWarn('sessao');return}}
   const ob=(($a('tobs')||{}).value||'').trim(),pd=n=>String(n).padStart(2,'0'),tt=new Date();
   if(v!=null)S.lg.forEach(g=>{if(g.d==d&&g.l==L0&&g.i==null)g.i=v});
   if(v!=null&&window.pseSave){window.pseSave({tp:'sessao',n:v,l:L0});window.pseReset('sessao')}
@@ -172,7 +172,7 @@ window.alunoUI=function(user){U=user;CONT=CONT||$a('cont');document.body.classLi
  document.querySelectorAll('#t8 input,#t8 select,#t8 textarea,#t0 input,#t0 select,#t0 textarea,#t1 input,#t1 select,#t1 textarea').forEach(e=>e.disabled=false);
  const h2=$a('t1').querySelector('h2');if(h2)h2.textContent='Minhas aferições';
  if(!$a('t1').querySelector('.sfn'))$a('t1').querySelector('.c').insertAdjacentHTML('afterbegin','<p class="m sfn">Meça com o aparelho em repouso e informe os valores exatos. Se algo estiver fora do limite combinado ou você passar mal, não treine e procure a Ângela ou um médico.</p>');
- if(!$a('sn')){const n=document.createElement('nav');n.id='sn';n.innerHTML='<button data-n="h">Visão geral</button><button data-n="d">Dados pessoais</button><button data-n="a">Anamnese</button><button data-n="s">Sessão</button><button data-n="v">Avaliação</button><button data-n="t">Treinos</button><button data-n="f">Fotos</button><button data-n="e">Evolução</button>';
+ if(!$a('sn')){const n=document.createElement('nav');n.id='sn';n.innerHTML='<button data-n="h">Visão geral</button><button data-n="d">Dados pessoais</button><button data-n="a">Anamnese</button><button data-n="v">Avaliação</button><button data-n="t">Treinos</button><button data-n="f">Fotos</button><button data-n="e">Evolução</button>';
   n.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.n)};document.body.appendChild(n);
   const z=document.createElement('div');z.id='wz';document.body.appendChild(z);
   const r=document.createElement('div');r.id='rest';r.innerHTML='<b>0:00</b><span></span><button id="r15">+15s</button><button id="rx">Pular</button>';document.body.appendChild(r);

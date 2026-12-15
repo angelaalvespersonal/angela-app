@@ -161,8 +161,8 @@ $('#jr').innerHTML=o;
 const t=['s_tr','s_sb','s_se','s_pm','dh','df','pb','pp'].map(n);
 if(m&&h&&!t.includes(null)){const[tr,sb,se,pm,dh,df,pb,pp]=t,X=(tr+sb+se)*170.18/h,en=Math.max(.1,-0.7182+0.1451*X-0.00068*X*X+0.0000014*X**3),me=Math.max(.1,0.858*dh+0.601*df+0.188*(pb-tr/10)+0.161*(pp-pm/10)-0.131*h+4.5),hw=h/Math.cbrt(m),ec=Math.max(.1,hw>=40.75?0.732*hw-28.58:hw>38.25?0.463*hw-17.63:.1);
 R.so=[en,me,ec];const x=ec-en,y=2*me-(en+ec),px=150+Math.max(-8,Math.min(8,x))*16,py=220-(Math.max(-10,Math.min(16,y))+10)*8;
-$('#hr').innerHTML=`Endomorfia <b>${f1(en)}</b> · Mesomorfia <b>${f1(me)}</b> · Ectomorfia <b>${f1(ec)}</b><br>${window.somDom([en,me,ec])}<br><small>Somatocarta: X=${f1(x)}, Y=${f1(y)}. O biotipo é o componente de maior valor; a posição do ponto no gráfico resume os três valores.</small>`;
-$('#sg').innerHTML=`<svg viewBox="0 0 300 230" width="100%" style="max-width:340px"><rect x="22" y="12" width="256" height="208" fill="none" stroke="var(--bd)"/><line x1="150" y1="12" x2="150" y2="220" stroke="var(--bd)"/><line x1="22" y1="140" x2="278" y2="140" stroke="var(--bd)"/><text x="24" y="226">Endomorfo ←</text><text x="232" y="226">→ Ectomorfo</text><text x="154" y="22">Mesomorfo ↑</text><circle cx="${px}" cy="${py}" r="6" fill="var(--ac)"/></svg>`}
+$('#hr').innerHTML=`Endomorfia <b>${f1(en)}</b> · Mesomorfia <b>${f1(me)}</b> · Ectomorfia <b>${f1(ec)}</b><br>${window.somDom([en,me,ec])}<br><small>Somatocarta: X=${f1(x)}, Y=${f1(y)}. O biotipo é o componente de maior valor. As silhuetas são ilustrativas.</small>`;
+$('#sg').innerHTML=window.somFig?window.somFig([en,me,ec]):`<svg viewBox="0 0 300 230" width="100%" style="max-width:340px"><rect x="22" y="12" width="256" height="208" fill="none" stroke="var(--bd)"/><line x1="150" y1="12" x2="150" y2="220" stroke="var(--bd)"/><line x1="22" y1="140" x2="278" y2="140" stroke="var(--bd)"/><text x="24" y="226">Endomorfo ←</text><text x="232" y="226">→ Ectomorfo</text><text x="154" y="22">Mesomorfo ↑</text><circle cx="${px}" cy="${py}" r="6" fill="var(--ac)"/></svg>`}
 else{$('#hr').textContent='Preencha massa, estatura e todos os campos do somatotipo.';$('#sg').innerHTML=''}}
 function cfg(){S.cf={pas:n('cpas')??160,pad:n('cpad')??100,gl:n('cgl')??70,gh:n('cgh')??250}}
 const fl=r=>{const c=S.cf,a=[];if(r.pas>c.pas||r.pad>c.pad)a.push('PA acima do limite');if(r.gl!=null&&(r.gl<c.gl||r.gl>c.gh))a.push('glicemia fora do limite');return a};
@@ -314,7 +314,7 @@ let h;try{h=await hx(v)}catch(e){$('#pe').textContent='Não foi possível valida
 if(has){if(h!=has){$('#pe').textContent='PIN incorreto.';return}}else{try{localStorage.setItem('ts_pin',h)}catch(e){}}
 try{sessionStorage.setItem('pro','1')}catch(e){}RO=false;d.remove();applyMode()}}
 phr();applyMode();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="dados.js?v=7"></script><script src="cadastro.js?v=1"></script><script src="treino.js?v=5"></script><script src="pse.js?v=6"></script><script src="resultados.js?v=5"></script><script src="pdf.js?v=2"></script><script src="inicio.js?v=19"></script>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="dados.js?v=7"></script><script src="cadastro.js?v=1"></script><script src="treino.js?v=5"></script><script src="pse.js?v=6"></script><script src="resultados.js?v=8"></script><script src="pdf.js?v=2"></script><script src="inicio.js?v=21"></script>
 <script src="cardio.js?v=1"></script>
-<script src="pwa.js?v=1"></script><script src="aluno.js?v=14"></script><script src="cloud.js?v=43"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+<script src="pwa.js?v=1"></script><script src="aluno.js?v=17"></script><script src="cloud.js?v=45"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </body></html>
