@@ -64,8 +64,15 @@ function wtCard(){return`<div class="c wt"><div class="wtr"><span>⏱ Tempo de t
 
 /* Hoje */
 let VIEW='v';
+/* rascunho do treino em andamento: sobrevive se o celular fechar o app (ex.: ao abrir o vídeo do YouTube) */
+const DKY='ts_draft';
+const dGet=()=>{try{const d=JSON.parse(localStorage.getItem(DKY)||'null');if(d&&d.d!=today()){localStorage.removeItem(DKY);return null}return d}catch(e){return null}};
+const dSave=()=>{try{const sh=$a('sh');if(!sh||VIEW!='t')return;const x={};sh.querySelectorAll('.xc[data-x]').forEach(card=>{const ci=card.querySelector('[data-c]'),ri=card.querySelector('[data-r]');if(!ci||!ri)return;const s=[...card.querySelectorAll('.st2 button')].map((b,i)=>b.classList.contains('on')?i:-1).filter(i=>i>=0);x[card.dataset.x]={c:ci.value,r:ri.value,s}});const ob=($a('tobs')||{}).value||'';const d=dGet()||{d:today(),x:{}};d.d=today();d.l=L0;d.x=Object.assign(d.x||{},x);d.ob=ob;localStorage.setItem(DKY,JSON.stringify(d))}catch(e){}};
+const dRestore=()=>{try{const d=dGet();if(!d)return;const sh=$a('sh');if(!sh)return;sh.querySelectorAll('.xc[data-x]').forEach(card=>{const v=d.x&&d.x[card.dataset.x];if(!v)return;const ci=card.querySelector('[data-c]'),ri=card.querySelector('[data-r]');if(!ci||!ri)return;if(v.c!=null&&v.c!=='')ci.value=v.c;if(v.r!=null&&v.r!=='')ri.value=v.r;const bs=card.querySelectorAll('.st2 button');(v.s||[]).forEach(i=>{if(bs[i])bs[i].classList.add('on')})});const t=$a('tobs');if(t&&d.ob&&!t.value)t.value=d.ob}catch(e){}};
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('[data-c],[data-r],#tobs'))dSave()});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-set]'))setTimeout(dSave,0)});
 function restCard(){const rd=rsec();return`<div class="c"><h3>Descanso entre séries</h3><p class="hi">Usado quando o exercício não tem descanso definido.</p><div class="lt">${[30,45,60,90,120].map(s=>`<button data-rs="${s}" class="${s==rd?'on':''}">${s}s</button>`).join('')}</div></div>`}
-function hoje(){const sh=$a('sh'),L1=L0||pickLetter(),w=wk(),m=meta(),p=Math.min(1,w/m),R=30,C=2*Math.PI*R;
+function hoje(){if(!L0){const dd=dGet();if(dd&&dd.l&&S.tr&&S.tr[dd.l])L0=dd.l}const sh=$a('sh'),L1=L0||pickLetter(),w=wk(),m=meta(),p=Math.min(1,w/m),R=30,C=2*Math.PI*R;
  let o=`<div class="alh"><div class="lg"><img class="alg" src="logo-ts.png" alt="Ângela Alves"><b>Ângela Alves</b><i>Personal Trainer</i></div><div><h2>Olá, ${esc(first(U&&U.nome||S.v.nome))} <span style="color:#d99a8c">♥︎</span></h2><p class="hi">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p></div></div><div class="c fd"><span class="eb">Frase do dia</span><p>“${esc(fraseDia())}”</p></div>`;
  if(!cadOk())o+=`<div class="c" style="border-color:var(--ac,#d99a8c)"><b>💛 Complete seu cadastro</b><p class="hi">Seus dados e a anamnese ajudam a Ângela a cuidar melhor de você.</p><button class="p" id="cad">Preencher agora</button></div>`;
  if(true){const hj=(S.ses||[]).filter(r=>String(r.d).slice(0,10)==today()),bad=hj.length&&fl(hj[hj.length-1]).length;
@@ -75,7 +82,7 @@ function hoje(){const sh=$a('sh'),L1=L0||pickLetter(),w=wk(),m=meta(),p=Math.min
  const a=act();
  const top=o;o='';
  const fin=()=>{if(VIEW=='v'){sh.innerHTML=top+(a.length?`<div class="c"><b>🏋️ Treino de hoje</b><p class="hi">${esc((S.tr[L1]&&S.tr[L1].t)||'Treino '+L1)}</p><button class="p" data-gt="1">Abrir treinos</button></div>`:'');const cw=sh.querySelector('#cwrap');if(cw)cw.appendChild(CONT);cont();return}
-  sh.innerHTML='<h2>Treinos</h2>'+o};
+  sh.innerHTML='<h2>Treinos</h2>'+o;dRestore()};
  if(!a.length){o+='<div class="c"><p>Seu treino ainda não foi montado. Fale com a Ângela. 💬</p></div>'+restCard();fin();return}
  L0=L1;const t=S.tr[L1],td=today();
  o+=`<div class="c"><h3>Treino de hoje</h3><div class="lt">${a.map(l=>`<button data-l2="${l}" class="${l==L1?'on':''}">Treino ${l}</button>`).join('')}</div><p class="hi">${esc(t.t||'Treino '+L1)}</p></div>`+wtCard()+`<div class="c"><b>Aferições</b><p class="hi">Pressão, frequência e glicemia antes e depois do treino.</p><button class="p" id="goses">Registrar aferição</button></div>`;
@@ -115,7 +122,7 @@ document.addEventListener('click',e=>{
   if(v!=null&&window.pseSave){window.pseSave({tp:'sessao',n:v,l:L0});window.pseReset('sessao')}
   S.tz=S.tz||[];if(!S.tz.some(z=>z.d==d&&z.l==L0)){const du=Math.round(wtSec()/60);S.tz.push(Object.assign({d,h:pd(tt.getHours())+':'+pd(tt.getMinutes()),l:L0,n:S.lg.filter(g=>g.d==d&&g.l==L0).length,ob,i:v},du>0?{du}:{}))}wtReset();
   S.ck[d]=L0;sv();clearInterval(rest.t);$a('rest').className='';
-  hoje();$a('sh').insertAdjacentHTML('afterbegin','<div class="c" style="border-color:#5fbf8a"><b>Treino concluído! 🎉</b><br><small>Ótimo trabalho. Descanse e hidrate-se.</small></div>');scrollTo(0,0)}});
+  try{localStorage.removeItem(DKY)}catch(e){}hoje();$a('sh').insertAdjacentHTML('afterbegin','<div class="c" style="border-color:#5fbf8a"><b>Treino concluído! 🎉</b><br><small>Ótimo trabalho. Descanse e hidrate-se.</small></div>');scrollTo(0,0)}});
 
 /* Perfil e avaliação */
 function perfil(){const sp=$a('sp'),h=S.h||[],u=h.length?h[h.length-1]:null,rd=rsec();
@@ -144,7 +151,7 @@ function hideAll(){['sh','sp','sav'].forEach(i=>$a(i).classList.remove('on'));SE
 function navOn(k){document.querySelectorAll('#sn button').forEach(b=>b.classList.toggle('on',b.dataset.n==k))}
 const K2S={t8:'d',t0:'a',t1:'s',sav:'v'};
 function openSec(id){go(K2S[id]||'h')}
-function go(k){hideAll();VIEW=k=='t'?'t':'v';$a('sh').classList.toggle('on',k=='h'||k=='t');$a('t3').hidden=k!='e';$a('t7').hidden=k!='f';$a('t8').hidden=k!='d';$a('t0').hidden=k!='a';$a('t1').hidden=k!='s';
+function go(k){hideAll();VIEW=k=='t'?'t':'v';if(k=='t'||k=='h'){try{localStorage.setItem('ts_view',JSON.stringify({d:today(),k}))}catch(e){}}$a('sh').classList.toggle('on',k=='h'||k=='t');$a('t3').hidden=k!='e';$a('t7').hidden=k!='f';$a('t8').hidden=k!='d';$a('t0').hidden=k!='a';$a('t1').hidden=k!='s';
  if(k=='v'){avalView();$a('sav').classList.add('on')}
  navOn(k);if(k=='h'||k=='t')hoje();if(k=='e')ev();if(k=='f')phr();if(k=='d'&&window.dadosUpd)window.dadosUpd();
  if(k=='s'){const sd=$a('sd');if(sd&&!sd.value&&window.agoraLocal)sd.value=window.agoraLocal();sl()}scrollTo(0,0)}
@@ -177,5 +184,5 @@ window.alunoUI=function(user){U=user;CONT=CONT||$a('cont');document.body.classLi
   const z=document.createElement('div');z.id='wz';document.body.appendChild(z);
   const r=document.createElement('div');r.id='rest';r.innerHTML='<b>0:00</b><span></span><button id="r15">+15s</button><button id="rx">Pular</button>';document.body.appendChild(r);
   r.querySelector('#rx').onclick=()=>{clearInterval(rest.t);r.className=''};r.querySelector('#r15').onclick=()=>startRest(Math.max(0,Math.ceil((rest.end-Date.now())/1000))+15)}
- go('h');if(!cadOk()&&ssg('cad_skip')!='1')wizard(1)};
+ dGet();go((()=>{try{const v=JSON.parse(localStorage.getItem('ts_view')||'null');return v&&v.d==today()&&v.k=='t'?'t':'h'}catch(e){return'h'}})());if(!cadOk()&&ssg('cad_skip')!='1')wizard(1)};
 })();

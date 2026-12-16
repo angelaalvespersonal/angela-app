@@ -7,7 +7,7 @@ const PERFIL=['nome','nasc','nasc_d','sexo','tel','end','urn','urp','urt','tsg',
 const ANAM=['ob','med','cro','les','ale','cir','q0','q1','q2','q3','q4','q5','lgpd','ver','ass','sa_ale','sa_cro','sa_acomp','sa_acomp_q','sa_med','sa_obs','parq1','parq2','parq3','parq4','parq5','parq6','parq7','pq_term','pq_ass','pq_data'];
 const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o&&o[k]!==undefined)r[k]=o[k]});return r};
 const snapOf=k=>k=='perfil'?pick(S.v,PERFIL):Object.assign(pick(S.v,ANAM),S.t!==undefined?{t:S.t}:{});
-const VER='v45';
+const VER='v51';
 const ov=document.getElementById('cl');
 const css=`#cl{font-family:system-ui,sans-serif;color:#f3e9e2;overflow-y:auto;padding:20px}
 #cl .bx{width:100%;max-width:360px;text-align:center;margin:auto}#cl h2{color:#d99a8c;margin:0 0 6px;font-weight:600}#cl p{margin:6px 0;color:#c9b8ad;font-size:14px}
@@ -24,19 +24,38 @@ const st=document.createElement('style');st.textContent=css;document.head.append
 const say=h=>{ov.style.display='flex';ov.innerHTML='<div class="bx">'+h+'</div>'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $c=id=>document.getElementById(id);
-let sb,me,role,sid,saving=Promise.resolve(),timer,cl={logs:new Set(),ck:{},ph:{}};
+let recMode=false,lmsg='',sb,me,role,sid,saving=Promise.resolve(),timer,cl={logs:new Set(),ck:{},ph:{}};
 const ss=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
 const sg=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
 
 function loginUI(msg){document.body.classList.remove('ro');
- say(`<img src="logo.png" alt="Ângela Alves Personal Trainer" style="width:100%;max-width:300px;display:block;margin:0 auto 14px"><input id="le" type="email" placeholder="E-mail" autocomplete="email"><input id="lp" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password"><input id="ln" placeholder="Seu nome (só para criar conta)" autocomplete="name"><p class="er" id="lm">${esc(msg||'')}</p><button id="lin">Entrar</button><button class="s" id="lup">Criar conta de aluno</button>`);
+ say(`<img src="logo.png" alt="Ângela Alves Personal Trainer" style="width:100%;max-width:300px;display:block;margin:0 auto 14px"><input id="le" type="email" placeholder="E-mail" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"><input id="lp" type="password" placeholder="Senha (mínimo 6 caracteres)" autocomplete="current-password"><input id="ln" placeholder="Seu nome (só para criar conta)" autocomplete="name"><p class="er" id="lm">${esc(msg||lmsg)}</p><button id="lin">Entrar</button><button class="s" id="lup">Criar conta de aluno</button><button class="s" id="lfg" style="background:none;border:0;text-decoration:underline;font-size:14px;margin-top:6px">Esqueci minha senha</button>`);
  const m=t=>$c('lm').textContent=t,val=()=>[$c('le').value.trim(),$c('lp').value];
  $c('lp').onkeydown=e=>{if(e.key=='Enter')$c('lin').click()};
  $c('lin').onclick=async()=>{const[e,p]=val();if(!e||!p)return m('Informe e-mail e senha.');m('Entrando…');
-  const{error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)return m('E-mail ou senha incorretos.');start()};
+  const{error}=await sb.auth.signInWithPassword({email:e.toLowerCase(),password:p});
+  if(error){const t=String(error.message||'').toLowerCase();
+   if(/invalid login|invalid_credentials/.test(t))return m('E-mail ou senha incorretos. Confira se não há espaço no fim da senha. Se precisar, toque em "Esqueci minha senha".');
+   if(/not confirmed/.test(t))return m('Falta confirmar o e-mail. Abra o link que enviamos para você e depois toque em Entrar.');
+   if(/fetch|network|failed|timeout/.test(t))return m('Sem conexão com o servidor. Verifique a internet e tente de novo.');
+   if(/rate|too many|limit/.test(t))return m('Muitas tentativas seguidas. Espere alguns minutos e tente de novo.');
+   return m('Não foi possível entrar: '+(error.message||'erro desconhecido'))}
+  start()};
  $c('lup').onclick=async()=>{const[e,p]=val(),n=$c('ln').value.trim();if(!e||p.length<6||!n)return m('Preencha nome, e-mail e uma senha de 6+ caracteres.');m('Criando…');
   const{data,error}=await sb.auth.signUp({email:e,password:p,options:{data:{nome:n}}});if(error)return m('Não foi possível criar: '+error.message);
-  if(!data.session)return m('Conta criada. Confirme o e-mail que enviamos e depois toque em Entrar.');start()}}
+  if(!data.session)return m('Conta criada. Confirme o e-mail que enviamos e depois toque em Entrar.');start()};
+ $c('lfg').onclick=async()=>{const e=$c('le').value.trim();if(!e||e.indexOf('@')<1)return m('Digite seu e-mail acima e toque em "Esqueci minha senha".');m('Enviando…');
+  const{error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});
+  if(error&&/rate|seconds|limit/i.test(error.message||''))return m('Muitos pedidos seguidos. Espere alguns minutos e tente de novo.');
+  m('Se este e-mail tiver conta, enviamos um link para criar uma nova senha. Confira também a caixa de spam.')}}
+
+function newPwUI(){
+ say(`<img src="logo.png" alt="Ângela Alves Personal Trainer" style="width:100%;max-width:300px;display:block;margin:0 auto 14px"><h3 style="margin:0 0 8px;text-align:center">Criar nova senha</h3><input id="n1" type="password" placeholder="Nova senha (mínimo 6 caracteres)" autocomplete="new-password"><input id="n2" type="password" placeholder="Repita a nova senha" autocomplete="new-password"><p class="er" id="nm"></p><button id="nsv">Salvar nova senha</button>`);
+ const m=t=>$c('nm').textContent=t;
+ $c('n2').onkeydown=e=>{if(e.key=='Enter')$c('nsv').click()};
+ $c('nsv').onclick=async()=>{const a=$c('n1').value,b=$c('n2').value;if(a.length<6)return m('A senha precisa ter pelo menos 6 caracteres.');if(a!==b)return m('As duas senhas não são iguais.');m('Salvando…');
+  const{error}=await sb.auth.updateUser({password:a});if(error)return m('Não foi possível salvar: '+error.message);
+  try{history.replaceState(null,'',location.pathname)}catch(e){}recMode=false;m('');say('<p style="text-align:center">Senha alterada com sucesso. <span style="color:#d99a8c">♥︎</span></p>');setTimeout(start,900)}}
 
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 async function pickUI(inApp,only){ // área Alunos: ativos / inativos / aguardando acesso, busca e novo aluno
@@ -178,8 +197,9 @@ async function sync(){
   cl.pa[kind]=[data[0].id];cl.js[kind]=js}}
 
 const note=t=>{const n=$c('cst');if(n)n.textContent=t};
-function queue(){saving=saving.then(async()=>{note('Salvando…');try{await sync();note('Salvo ✓')}catch(e){console.error(e);note('Erro ao salvar: sem conexão ou sem permissão')}})}
-window.cloudSave=window.cloudPhotos=()=>{clearTimeout(timer);note('Salvando…');timer=setTimeout(queue,700)};
+let dirtyN=0;const setPend=v=>{try{v?localStorage.setItem('ts_pend','1'):localStorage.removeItem('ts_pend')}catch(e){}};
+function queue(){saving=saving.then(async()=>{const n=dirtyN;note('Salvando…');try{await sync();if(dirtyN==n)setPend(false);note('Salvo ✓')}catch(e){console.error(e);note('Erro ao salvar: sem conexão ou sem permissão')}})}
+window.cloudSave=window.cloudPhotos=()=>{dirtyN++;setPend(true);clearTimeout(timer);note('Salvando…');timer=setTimeout(queue,700)};
 async function flush(){clearTimeout(timer);queue();await saving}
 async function logout(){try{await flush()}catch(e){}await sb.auth.signOut();try{localStorage.removeItem('ts');localStorage.removeItem('ts_ph')}catch(e){}ss('cloud_sid',null);ss('cloud_loaded',null);location.reload()}
 
@@ -215,8 +235,10 @@ async function start(){
   if(error||!p)throw new Error(error?error.message:'perfil não encontrado');
   me=p;role=p.role;
   if(role=='student'&&p.ativo===false){say('<div class="lg" style="margin:0 auto 12px"><img src="logo-ts.png" alt="" style="height:64px;width:auto"><b>Ângela Alves</b><i>Personal Trainer</i></div><h2>Acesso pausado</h2><p>Seu acesso está pausado no momento. Fale com a Ângela para reativar. Seus dados continuam guardados.</p><button id="lo">Sair</button>');$c('lo').onclick=logout;return}
-  if(role=='professional'){sid=sg('cloud_sid');if(sid==me.id){ss('cloud_sid',null);ss('cloud_loaded',null);sid=null}if(!sid){window.cloudNoStudent=true;document.body.classList.add('nostu')}}else sid=p.id;
-  if(!window.cloudNoStudent&&sg('cloud_loaded')!=sid){say('<p>Carregando seus dados…</p>');await loadFull();ss('cloud_loaded',sid);location.reload();return}
+  if(role=='professional'){try{const la=+localStorage.getItem('ts_last')||0;if(Date.now()-la>600000){ss('cloud_sid',null);ss('cloud_loaded',null);ss('cloud_view',null)}localStorage.setItem('ts_last',String(Date.now()));setInterval(()=>{try{localStorage.setItem('ts_last',String(Date.now()))}catch(e){}},60000)}catch(e){}sid=sg('cloud_sid');if(sid==me.id){ss('cloud_sid',null);ss('cloud_loaded',null);sid=null}if(!sid){window.cloudNoStudent=true;document.body.classList.add('nostu')}}else sid=p.id;
+  let stale=false;if(role=='student'){try{stale=localStorage.getItem('ts_pend')!='1'&&Date.now()-(+sg('cloud_fresh')||0)>20000}catch(e){}}
+  if(!window.cloudNoStudent&&(sg('cloud_loaded')!=sid||stale)){say('<p>Carregando seus dados…</p>');await loadFull();ss('cloud_loaded',sid);ss('cloud_fresh',String(Date.now()));location.reload();return}
+  if(role=='student'){let hid=0;const busy=()=>{try{if(localStorage.getItem('ts_draft'))return true;const w=JSON.parse(localStorage.getItem('ts_wt')||'null');return !!(w&&w.run&&Date.now()-(+w.start||0)<14400000)}catch(e){return false}};document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now()}else if(hid&&Date.now()-hid>120000&&localStorage.getItem('ts_pend')!='1'&&!busy()){hid=0;location.reload()}})}
   if(!window.cloudNoStudent)await loadMaps();window.cloudMe=me;
   let at=true;if(role=='professional'&&sid&&sid!=me.id){const{data:ap}=await sb.from('profiles').select('ativo').eq('id',sid).maybeSingle();at=!(ap&&ap.ativo===false)}
   window.cloudCtx={role,sid,meId:me.id,ativo:at};window.dispatchEvent(new Event('cloudctx'));
@@ -225,6 +247,6 @@ async function start(){
   await bar();ov.style.display='none';ov.innerHTML='';if(role=='professional'){loadBdays();loadAlerts();loadStats()}
  }catch(e){console.error(e);say(`<p class="er">Erro ao conectar: ${esc(e.message)}</p><button id="rt">Tentar de novo</button><button class="s" id="lo2">Sair</button>`);$c('rt').onclick=()=>location.reload();$c('lo2').onclick=logout}}
 
-try{sb=supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true}});start()}
+try{sb=supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true}});recMode=/type=recovery/.test(location.hash);if(/error_code=otp_expired|error=access_denied/.test(location.hash)){lmsg='O link expirou ou já foi usado. Digite seu e-mail e toque em "Esqueci minha senha" para receber outro.';try{history.replaceState(null,'',location.pathname)}catch(e){}}if(sb.auth.onAuthStateChange)sb.auth.onAuthStateChange(ev=>{if(ev=='PASSWORD_RECOVERY'){recMode=true;newPwUI()}});if(!recMode)start();else setTimeout(()=>{if(recMode&&!$c('n1'))sb.auth.getSession().then(({data:{session}})=>{if(session)newPwUI();else{recMode=false;start()}})},3000)}
 catch(e){say('<p class="er">Sem conexão. Verifique a internet e tente de novo.</p><button onclick="location.reload()">Tentar de novo</button>')}
 })();
